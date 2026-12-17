@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>手語翻牌遊戲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    databaseURL: "https://word-420e5-default-rtdb.asia-southeast1.firebasedatabase.app/"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  window._fbDb = db;
+  window._fbRef = ref;
+  window._fbSet = set;
+  window._fbGet = get;
+  window._fbOnValue = onValue;
+  window._fbReady = true;
+  document.dispatchEvent(new Event('firebaseReady'));
+</script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  margin: 0;
+  background: #0f0c29;
+  color: #fff;
+  font-family: 'Nunito', "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.6;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page { display: none; width: 100%; height: 100%; }
+.page.active { display: flex; }
+
+/* ===== 手語翻牌遊戲 CSS ===== */
+#game-app-container {
+  height: 100vh;
+  width: 100vw;
+  background: #0f0c29;
+  font-family: 'Nunito', "Noto Sans TC", sans-serif;
+  overflow: hidden;
+  position: relative;
+}
+
+#game-area{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+#hud{display:flex;align-items:center;gap:16px;padding:8px 16px;background:rgba(10,8,40,0.9);border-bottom:1px solid rgba(255,215,0,0.2);flex-shrink:0}
+.hv{display:flex;flex-direction:column;align-items:center}
+.hl{font-size:10px;color:#888;letter-spacing:1px;text-transform:uppercase}
+.hd{font-size:22px;font-weight:900;color:#FFD700;line-height:1}
+#pause-bar{margin-left:auto;display:flex;gap:8px}
+.hbtn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#fff;padding:5px 14px;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;transition:background .15s}
+.hbtn:hover{background:rgba(255,255,255,0.15)}
+.hbtn.admin-btn{background:rgba(255,215,0,0.15);border-color:#FFD700;color:#FFD700}
+.hbtn.admin-btn:hover{background:rgba(255,215,0,0.3)}
+
+#cv-wrap{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#1d1850 0%,#0f0c29 70%)}
+
+#live-learning-box {
+  position: absolute; top: 16px; right: 16px; width: 240px; zoom: var(--ll-scale,1);
+  background: rgba(8, 6, 30, 0.95); border: 3px solid #FFD700; border-radius: 12px;
+  padding: 16px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+  display: none; z-index: 40; pointer-events: auto; animation: slideIn 0.3s ease-out;
+}
+.ll-title { font-size: 12px; color: #FFD700; letter-spacing: 1px; margin-bottom: 4px; font-weight: 700; }
+.ll-emoji { font-size: 56px; line-height: 1; margin: 8px 0; }
+.ll-word { font-size: 26px; font-weight: 900; color: #fff; }
+.ll-tip { font-size: 11px; color: #aaa; margin-top: 6px; border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 6px; }
+.ll-judge { display:flex; gap:8px; margin-top:10px; }
+.ll-judge button { flex:1; font-family:'Nunito',sans-serif; font-size:14px; font-weight:900; padding:10px 6px; border:none; border-radius:10px; cursor:pointer; color:#fff; transition:transform .12s; }
+.ll-judge button:hover { transform:scale(1.06); }
+.ll-judge .ok { background:#2E9E5B; }
+.ll-judge .ng { background:#D9534F; }
+.ll-keyhint { font-size:11px; color:#888; margin-top:6px; }
+
+@keyframes slideIn { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+#ov{position:absolute;inset:0;background:rgba(8,6,30,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50}
+#ov h1{font-size:42px;font-weight:900;color:#FFD700;margin-bottom:6px}
+#ov .sub{color:#aaa;font-size:15px;margin-bottom:20px}
+.fscore{font-size:68px;font-weight:900;color:#fff;line-height:1}
+.flab{font-size:16px;color:#888;margin-bottom:20px}
+.gbtn{background:#FFD700;color:#0f0c29;font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;padding:14px 40px;border:none;border-radius:30px;cursor:pointer;letter-spacing:.5px;transition:transform .15s,box-shadow .15s;margin-top:8px}
+.gbtn:hover{transform:scale(1.06);box-shadow:0 6px 24px rgba(255,215,0,.4)}
+.gbtn.preview-btn {background:#5B9FFF;color:#fff;margin-right:10px}
+.gbtn.preview-btn:hover {box-shadow:0 6px 24px rgba(91,159,255,.4)}
+
+#preview-overlay {
+  position: absolute; inset: 0; background: rgba(10,8,35,0.96);
+  display: none; flex-direction: column; align-items: center; justify-content: flex-start;
+  z-index: 60; padding: 30px 20px; overflow-y: auto;
+}
+.preview-header { text-align: center; margin-bottom: 20px; }
+.preview-header h2 { font-size: 32px; color: #FFD700; font-weight: 900; }
+.preview-header p { color: #aaa; font-size: 14px; margin-top: 5px; }
+.preview-toolbar { margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.tbtn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 20px; cursor: pointer; transition: all 0.15s; }
+.tbtn:hover { background: #5B9FFF; border-color: #5B9FFF; }
+
+.card-grid {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px; width: 100%; max-width: 1100px; margin-bottom: 30px;
+}
+@media (max-width: 1100px) {
+  .card-grid { gap: 8px; }
+  .flashcard { height: 130px; }
+  .flashcard .c-emoji { font-size: 36px; }
+  .flashcard .c-word { font-size: 15px; }
+}
+.flashcard {
+  height: 160px; background: #1a1640; border: 2px solid rgba(255,215,0,0.2);
+  border-radius: 12px; cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; position: relative;
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+  transform-style: preserve-3d; user-select: none;
+}
+.flashcard:hover { transform: translateY(-5px); border-color: #FFD700; box-shadow: 0 5px 15px rgba(255,215,0,0.15); }
+.flashcard .c-emoji { font-size: 48px; margin-bottom: 8px; }
+.flashcard .c-word { font-size: 20px; font-weight: 900; color: #fff; transition: opacity 0.2s; }
+.flashcard .c-cat { position: absolute; top: 6px; left: 8px; font-size: 10px; color: #888; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 8px; }
+.flashcard.flipped .c-word { opacity: 0.08; background: rgba(255,255,255,0.1); border-radius: 4px; color: transparent; text-shadow: 0 0 8px rgba(255,255,255,0.5); }
+.flashcard.flipped::after {
+  content: '點擊翻開'; position: absolute; bottom: 12px; font-size: 11px;
+  color: #FFD700; font-weight: 700; background: rgba(255,215,0,0.1); padding: 2px 8px; border-radius: 10px;
+}
+
+.review-container { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 12px; margin: 14px 0; max-width: 400px; width: 90%; text-align: left; }
+.review-title { font-size: 13px; color: #FF6B6B; font-weight: 700; margin-bottom: 6px; }
+.review-list { font-size: 14px; color: #ddd; max-height: 80px; overflow-y: auto; line-height: 1.5; }
+
+#panel{width:var(--panel-w,260px);min-width:200px;flex-shrink:0;background:rgba(8,6,30,0.95);border-left:1px solid rgba(255,215,0,0.15);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.pt{font-size:11px;font-weight:900;color:#FFD700;letter-spacing:2px;padding:12px 14px 6px;text-transform:uppercase;border-bottom:1px solid rgba(255,215,0,0.1);flex-shrink:0}
+.ps{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.pl{font-size:11px;color:#888;margin-bottom:5px;letter-spacing:.5px}
+#panel select,#panel input[type=range],#panel input[type=text],#panel input[type=number]{width:100%;accent-color:#FFD700;margin-bottom:4px}
+#panel select,#panel input[type=text],#panel input[type=number]{background:#1a1640;color:#ffffff;border:1px solid rgba(255,215,0,0.35);padding:5px 8px;border-radius:6px;font-family:'Nunito',sans-serif;font-size:13px}
+#panel input::placeholder {color:rgba(255,255,255,0.45)}
+.rrow{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#aaa;margin-bottom:2px}
+.pbtn{width:100%;background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.3);color:#FFD700;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;padding:7px;border-radius:8px;cursor:pointer;margin-top:4px;transition:background .15s}
+.pbtn:hover{background:rgba(255,215,0,0.22)}
+#log-box{flex:1;padding:8px 14px;overflow-y:auto;min-height:80px}
+.log-row{font-size:11px;color:#aaa;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04);line-height:1.4}
+.log-row .tag{font-weight:900;margin-right:4px}
+.tag-hit{color:#4CAF50}
+.tag-esc{color:#FF6B6B}
+.tag-sys{color:#5B9FFF}
+#cat-wrap{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.cat-pill{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#ccc;font-size:11px;padding:3px 8px;border-radius:12px;cursor:pointer;transition:all .15s;user-select:none}
+.cat-pill.on{background:rgba(255,215,0,0.2);border-color:rgba(255,215,0,0.5);color:#FFD700}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.stat-cell{background:rgba(255,255,255,0.05);border-radius:8px;padding:8px;text-align:center}
+.stat-n{font-size:18px;font-weight:900;color:#fff}
+.stat-l{font-size:10px;color:#666;margin-top:1px}
+
+#admin-page{background:#0a0828;color:#fff;padding:20px;flex-direction:column;overflow-y:auto}
+.admin-header{display:flex;align-items:center;border-bottom:2px solid rgba(255,215,0,0.3);padding-bottom:15px;margin-bottom:20px;flex-wrap:wrap;gap:15px;justify-content:space-between}
+.admin-title{font-size:24px;font-weight:900;color:#FFD700}
+.admin-grid{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+@media(max-width:900px){.admin-grid{grid-template-columns:1fr}}
+.admin-box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,215,0,0.15);border-radius:12px;padding:16px;margin-bottom:15px}
+.admin-box h3{font-size:16px;color:#FFD700;margin-bottom:12px;border-bottom:1px dashed rgba(255,215,0,0.2);padding-bottom:6px}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;color:#aaa;margin-bottom:4px}
+.inline-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.adm-select-input{width:100%;background:#1a1640;color:#fff;border:1px solid rgba(255,215,0,0.35);padding:6px;border-radius:6px}
+.form-group input[type=text], .form-group input[type=number] {
+  width: 100%; background: #1a1640; color: #fff; border: 1px solid rgba(255,215,0,0.35); padding: 6px 8px; border-radius: 6px; font-family: inherit; font-size: 13px;
+}
+.abtn{padding:6px 14px;font-size:12px;font-weight:700;border-radius:6px;cursor:pointer;border:none;font-family:'Nunito',sans-serif;transition:background .15s}
+.abtn-primary{background:#FFD700;color:#0f0f29}
+.abtn-primary:hover{background:#ffea6c}
+.abtn-danger{background:#FF6B6B;color:#fff}
+.abtn-danger:hover{background:#ff8787}
+.abtn-edit{background:#5B9FFF;color:#fff;margin-right:4px}
+.abtn-edit:hover{background:#7cb3ff}
+.abtn-close{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:14px;padding:8px 16px}
+.abtn-close:hover{background:rgba(255,255,255,0.2)}
+.admin-cat-manage-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.admin-cat-tag{background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.25);color:#FFD700;font-size:11px;padding:2px 6px;border-radius:4px;display:inline-flex;align-items:center;gap:4px}
+.admin-cat-del-btn{background:none;border:none;color:#FF6B6B;cursor:pointer;font-weight:900;font-size:10px}
+.category-container-list{display:grid;grid-template-columns:1fr;gap:15px}
+@media(min-width:1200px){.category-container-list{grid-template-columns:1fr 1fr}}
+.category-card-box{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+.category-card-header{display:flex;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:4px;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+.category-card-title{font-size:14px;font-weight:900;color:#FFD700}
+.category-card-badge{font-size:11px;background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:10px;color:#ccc}
+.category-card-header:hover .category-card-title{color:#ffe66d}
+.cat-arrow{display:inline-block;width:14px;font-size:11px;color:#FFD700;transition:transform .2s;margin-right:4px}
+.category-card-box.collapsed .cat-arrow{transform:rotate(-90deg)}
+.category-card-box.collapsed .category-card-header{margin-bottom:0;border-bottom:none;padding-bottom:0}
+.category-card-box.collapsed .category-card-body{display:none}
+.overview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.overview-title{cursor:pointer;user-select:none;margin:0}
+.overview-tools{display:flex;gap:6px}
+.overview-tools .abtn{font-size:12px;padding:5px 10px}
+.word-table{width:100%;border-collapse:collapse;text-align:left}
+.word-table th{font-size:11px;color:#888;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,0.1)}
+.word-table td{font-size:13px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle}
+
+#batch-toolbar {
+  position: fixed; bottom: 20px; right: 20px; left: 360px;
+  background: #110e3d; border: 2px solid #FFD700; box-shadow: 0 4px 25px rgba(0,0,0,0.7);
+  border-radius: 12px; padding: 12px 24px; display: none; align-items: center;
+  justify-content: space-between; z-index: 100; animation: slideUp 0.25s ease-out;
+}
+@media(max-width:900px){ #batch-toolbar { left: 20px; } }
+.batch-info { font-size: 14px; color: #fff; font-weight: 700; }
+.batch-info span { color: #FFD700; font-size: 18px; margin: 0 4px; }
+.batch-actions { display: flex; align-items: center; gap: 12px; }
+@keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+input[type=checkbox].adm-box-cb {
+  width: 16px; height: 16px; accent-color: #FFD700; cursor: pointer; vertical-align: middle;
+}
+
+#board-wrap{position:absolute;inset:0;overflow:auto;display:flex;padding:16px}
+#board-wrap.paused #board{filter:blur(10px);pointer-events:none}
+#board-wrap.paused::after{content:'⏸ 暫停中';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#FFD700}
+#board{--card-w:calc(var(--base-w,110px)*var(--ll-scale,1));width:100%;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,var(--card-w));gap:10px;justify-content:center}
+.mc{width:var(--card-w);aspect-ratio:5/6;perspective:700px;cursor:pointer;user-select:none}
+.mc-in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mc.open .mc-in,.mc.done .mc-in{transform:rotateY(180deg)}
+.mc:not(.open):not(.done):hover .mc-in{transform:translateY(-4px)}
+.mc-f,.mc-b{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mc-b{background:linear-gradient(135deg,#3a2f8f,#1a1640);border:2px solid rgba(255,215,0,.35);font-size:calc(var(--card-w)*.4);color:rgba(255,215,0,.6);font-weight:900}
+.mc-f{transform:rotateY(180deg);background:#1a1640;border:2px solid rgba(255,255,255,.25)}
+.mc.word .mc-f{background:#2a2060}
+.mc.done .mc-f{border-color:#4BC97A;box-shadow:0 0 14px rgba(75,201,122,.5);background:#16301f}
+.mc.done{cursor:default}
+.mc-f{flex-direction:column;gap:4px}.mc-em{font-size:calc(var(--card-w)*.42)}.mc.wrong .mc-f{border-color:#FF6B6B;box-shadow:0 0 14px rgba(255,107,107,.5);background:#3a1620}.mc.wrong{cursor:default}
+.mc-wd{font-size:calc(var(--card-w)*.2);font-weight:900;color:#fff;text-align:center;padding:0 4px;word-break:break-all}
+.ftxt{position:absolute;z-index:45;pointer-events:none;font-weight:900;font-size:22px;text-shadow:0 2px 6px #000;transform:translate(-50%,-50%);animation:fup 1s ease-out forwards}
+@keyframes fup{to{transform:translate(-50%,-160%);opacity:0}}
+</style>
+</head>
+<body>
+
+<div id="game-app-container">
+  <div id="play-page" class="page active">
+    <div id="game-area">
+      <div id="hud">
+        <div class="hv"><span class="hl">SCORE</span><span class="hd" id="sc-el">0</span></div>
+        <div class="hv"><span class="hl">TIME LEFT</span><span class="hd" style="color:#5B9FFF"><span id="tm-el">60</span>s</span></div>
+        <div class="hv" id="team-hv" style="display:none"><span class="hl">TEAM / PLAYER</span><span class="hd" style="color:#FF9F1C;font-size:18px" id="team-el">-</span></div>
+        <div class="hv"><span class="hl">CARDS</span><span class="hd" style="color:#4BC97A" id="pairs-el">0/0</span></div>
+        <div class="hv"><span class="hl">CORRECT</span><span class="hd" style="color:#fff" id="moves-el">0</span></div>
+        <div id="pause-bar">
+          <button class="hbtn" id="pp-btn" onclick="togglePause()">⏸ 暫停</button>
+          <button class="hbtn" onclick="panelReset()">🔄 重置</button>
+          <button class="hbtn admin-btn" onclick="switchPage('admin')">⚙️ 詞彙資料庫管理後台</button>
+        </div>
+      </div>
+      <div id="cv-wrap">
+        <div id="board-wrap"><div id="board"></div></div>
+        
+        <div id="preview-overlay">
+          <div class="preview-header">
+            <h2>🃏 本局詞彙預習卡片</h2>
+            <p>點擊個別卡牌或使用下方工具列一鍵切換，配合手語教材進行記憶預習吧！</p>
+          </div>
+          
+          <div class="preview-toolbar">
+            <button class="tbtn" onclick="flipAllCards(true)">👁️ 全部蓋牌 (開啟盲測)</button>
+            <button class="tbtn" onclick="flipAllCards(false)">🔓 全部翻開 (顯示中文)</button>
+            <button class="tbtn" onclick="exportCardsImage(true)">📄 匯出 PDF (含中文)</button>
+            <button class="tbtn" onclick="exportCardsImage(false)">📄 匯出 PDF (空白練習版)</button>
+          </div>
+
+          <div class="card-grid" id="preview-card-grid"></div>
+          <div>
+            <button class="gbtn" style="background: rgba(255,255,255,0.15); color: #fff; margin-right: 12px;" onclick="closePreview()">⬅ 返回主選單</button>
+            <button class="gbtn" onclick="closePreview(); startGame();">🚀 預習完畢，直接開戰！</button>
+          </div>
+        </div>
+        
+        <div id="live-learning-box">
+          <div class="ll-title">✨ 請打出這個手語 ✨</div>
+          <div class="ll-emoji" id="ll-em">🍎</div>
+          <div class="ll-word" id="ll-wd">蘋果</div>
+          <div class="ll-tip">打對加分；打錯遊戲照常繼續，但這題不加分。</div>
+          <div class="ll-judge">
+            <button class="ok" onclick="judgeSign(true)">✔ 打對了</button>
+            <button class="ng" onclick="judgeSign(false)">✘ 打錯了</button>
+          </div>
+          <div class="ll-keyhint">快捷鍵：Y／Enter＝打對 N／Esc＝打錯</div>
+        </div>
+
+        <div id="ov">
+          <h1>🃏 手語翻牌</h1>
+          <p class="sub">翻開一張牌，看圖示與詞彙，打出手語！</p>
+          <p style="color:#666;font-size:12px;margin-bottom:20px">點擊卡牌翻開 &nbsp;|&nbsp; 翻牌後請打出手語，Y＝打對 N＝打錯</p>
+          <div>
+            <button class="gbtn preview-btn" onclick="openPreview()">🃏 預習本次詞彙</button>
+            <button class="gbtn" id="main-btn" onclick="isWeaknessMode=false; startGame();">直接開始遊戲</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div id="panel">
+      <div class="pt">⚙️ 遊戲自訂控制面板</div>
+      <div class="ps">
+        <div class="pl">難度模式連動預設</div>
+        <select id="diff-sel" onchange="applyDiff()">
+          <option value="easy">簡單模式 (6 張 / 120 秒)</option>
+          <option value="normal" selected>普通模式 (10 張 / 90 秒)</option>
+          <option value="hard">困難模式 (15 張 / 90 秒)</option>
+          <option value="extreme">極限模式 (20 張 / 90 秒)</option>
+        </select>
+      </div>
+      <div class="ps">
+        <div class="rrow"><span>🃏 牌卡數量</span><span id="pairs-val" style="color:#4BC97A;font-weight:700">10 張</span></div>
+        <input type="range" id="pairs-sl" min="3" max="40" value="10" step="1" oninput="updatePairs(this.value)">
+      </div>
+      <div class="ps">
+        <div class="rrow"><span>⏳ 遊戲時間限制 (判定時暫停計時)</span><span id="tm-val" style="color:#5B9FFF;font-weight:700">90s</span></div>
+        <input type="range" id="tm-sl" min="10" max="600" value="90" step="5" oninput="updateTime(this.value)">
+      </div>
+      <div class="pt" style="padding-top:10px">🖥️ 版面占比設定</div>
+      <div class="ps">
+        <div class="rrow"><span>遊戲區 : 控制面板</span><span id="lay-val" style="color:#FFD700;font-weight:700">--</span></div>
+        <input type="range" id="lay-sl" min="15" max="50" value="20" step="1" oninput="updateLayout(this.value)">
+        <div class="rrow" style="margin-top:6px"><span>🃏 卡牌 / 提示卡大小</span><span id="ll-val" style="color:#5B9FFF;font-weight:700">100%</span></div>
+        <input type="range" id="ll-sl" min="60" max="160" value="100" step="5" oninput="updateLLScale(this.value)">
+        <div class="rrow" style="margin-top:6px"><span>面板顯示區塊</span></div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;cursor:pointer;margin-bottom:3px"><input type="checkbox" id="sec-cat" checked onchange="toggleSection()" style="width:auto;margin:0"> 類別篩選</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;cursor:pointer;margin-bottom:3px"><input type="checkbox" id="sec-stat" checked onchange="toggleSection()" style="width:auto;margin:0"> 歷史數據統計</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;cursor:pointer"><input type="checkbox" id="sec-log" checked onchange="toggleSection()" style="width:auto;margin:0"> 即時紀錄</label>
+        <button class="pbtn" onclick="resetLayout()">↺ 還原預設版面</button>
+      </div>
+      <div class="pt sec-cat" style="padding-top:10px">📁 出現詞彙類別篩選</div>
+      <div class="ps sec-cat" style="border-bottom:none"><div id="cat-wrap"></div></div>
+      <div class="pt sec-stat" style="padding-top:10px">📊 歷史數據統計</div>
+      <div class="ps sec-stat">
+        <div class="stat-grid">
+          <div class="stat-cell"><span class="stat-n" id="st-games">0</span><div class="stat-l">總場次</div></div>
+          <div class="stat-cell"><span class="stat-n" id="st-hi">0</span><div class="stat-l">最高分</div></div>
+          <div class="stat-cell"><span class="stat-n" id="st-hits">0</span><div class="stat-l">打對數</div></div>
+          <div class="stat-cell"><span class="stat-n" id="st-esc">0</span><div class="stat-l">打錯數</div></div>
+        </div>
+      </div>
+      <div class="pt sec-log" style="padding-top:10px">📋 即時紀錄</div>
+      <div id="log-box" class="sec-log"></div>
+    </div>
+  </div>
+
+  <div id="admin-page" class="page">
+    <div class="admin-header">
+      <div class="admin-title">⚙️ 獨立後端詞彙資料庫管理系統</div>
+      <div style="font-size:16px; color:#dddddd; font-weight:700;">目前詞彙總數：<span id="total-words-count" style="color:#FFD700; font-size:20px;">0</span></div>
+      <button class="abtn abtn-close" onclick="switchPage('play')">❌ 關閉後端並返回遊戲</button>
+    </div>
+    <div id="enabled-status-bar" style="display:none; align-items:center; flex-wrap:wrap; gap:8px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px 16px; margin-bottom:16px; font-size:13px;"></div>
+    
+    <div class="admin-grid">
+      <div class="admin-left-panels">
+        <div class="admin-box">
+          <h3>📁 詞彙類別增減管理</h3>
+          <div class="form-group" style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" id="new-cat-input" placeholder="輸入要新增的類別名稱">
+            <button class="abtn abtn-primary" onclick="addCategory()" style="padding:0 14px; flex-shrink:0;">新增</button>
+          </div>
+          <div class="form-group">
+            <label>目前已有類別清單 (點擊 ✖ 可刪除類別)：</label>
+            <div class="admin-cat-manage-list" id="admin-cat-list"></div>
+          </div>
+        </div>
+
+        <div class="admin-box">
+          <h3 id="form-title">➕ 新增 / 修改詞彙</h3>
+          <input type="hidden" id="edit-idx" value="-1">
+          <div class="form-group">
+            <label>詞彙名稱</label>
+            <input type="text" id="adm-word" placeholder="例如：謝謝">
+          </div>
+          <div class="form-group inline-grid">
+            <div>
+              <label>表情圖示 (Emoji)</label>
+              <input type="text" id="adm-emoji" placeholder="🙏">
+            </div>
+            <div>
+              <label>得分點數</label>
+              <input type="number" id="adm-points" value="5" min="1">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>選擇詞彙類別</label>
+            <select id="adm-cat" class="adm-select-input"></select>
+          </div>
+          <div style="margin-top:20px; display:flex; gap:10px;">
+            <button class="abtn abtn-primary" id="save-btn" onclick="saveWord()" style="flex:1; padding:12px;">儲存變更</button>
+            <button class="abtn" id="cancel-btn" onclick="resetAdminForm()" style="display:none;">取消編輯</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-box" style="background:transparent; border:none; padding:0;">
+        <div class="overview-head">
+          <h3 class="overview-title" id="overview-title" onclick="toggleOverview()" style="border-bottom:none; font-size:20px; color:#ffffff;">
+            <span class="cat-arrow" id="overview-arrow" style="font-size:14px;">▼</span>📋 詞彙分類總覽
+          </h3>
+          <div class="overview-tools" id="overview-tools">
+            <button class="abtn abtn-close" onclick="setAllCategories(false)">全部展開</button>
+            <button class="abtn abtn-close" onclick="setAllCategories(true)">全部收合</button>
+          </div>
+        </div>
+        <div class="category-container-list" id="category-box-list"></div>
+      </div>
+    </div>
+
+    <div id="batch-toolbar">
+      <div class="batch-info">已選取 <span id="batch-count">0</span> 個詞彙</div>
+      <div class="batch-actions">
+        <span style="font-size: 13px; color: #aaa;">批量搬移至：</span>
+        <select id="batch-move-cat" style="width: 140px; margin-bottom: 0; padding: 4px 8px;"></select>
+        <button class="abtn abtn-edit" onclick="batchMoveCategory()" style="margin-right: 15px;">執行搬移</button>
+        <button class="abtn" style="background:#4CAF50;color:#fff;" onclick="applySelectedToGame()">✅ 套用選取詞彙進入遊戲</button>
+        <button class="abtn abtn-danger" onclick="batchDeleteWords()">🗑️ 批量刪除選取項</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function layoutBoard() {
+  const wrap = $('board-wrap'), board = $('board');
+  if (!wrap || !board) return;
+  const n = board.children.length;
+  if (!n) return;
+  const gap = 10, aw = wrap.clientWidth - 32, ah = wrap.clientHeight - 32;
+  let best = 56;
+  for (let c = 1; c <= n; c++) {
+    const r = Math.ceil(n / c);
+    best = Math.max(best, Math.min((aw - gap * (c - 1)) / c, (ah - gap * (r - 1)) / r / 1.2));
+  }
+  board.style.setProperty('--base-w', Math.min(170, Math.floor(best)) + 'px');
+}
+function resize() { layoutBoard(); }
+window.addEventListener('resize', resize);
+setTimeout(resize, 100);
+
+const DEFAULT_WORDS = [
+  {word:'蘋果',emoji:'🍎',category:'食物',points:10},
+  {word:'香蕉',emoji:'🍌',category:'食物',points:10},
+  {word:'水',emoji:'💧',category:'食物',points:10},
+  {word:'你好',emoji:'👋',category:'問候',points:15},
+  {word:'謝謝',emoji:'🙏',category:'問候',points:15},
+  {word:'再見',emoji:'✌️',category:'問候',points:15},
+  {word:'對不起',emoji:'🙇',category:'問候',points:18},
+  {word:'愛',emoji:'❤️',category:'情感',points:20},
+  {word:'快樂',emoji:'😊',category:'情感',points:18},
+  {word:'悲傷',emoji:'😢',category:'情感',points:18},
+  {word:'太陽',emoji:'☀️',category:'自然',points:10},
+  {word:'月亮',emoji:'🌙',category:'自然',points:10},
+  {word:'花',emoji:'🌸',category:'自然',points:10},
+  {word:'星星',emoji:'⭐',category:'自然',points:12},
+  {word:'彩虹',emoji:'🌈',category:'自然',points:20},
+  {word:'貓',emoji:'🐱',category:'動物',points:12},
+  {word:'狗',emoji:'🐶',category:'動物',points:12},
+  {word:'魚',emoji:'🐟',category:'動物',points:12},
+  {word:'書',emoji:'📚',category:'學習',points:15},
+  {word:'學校',emoji:'🏫',category:'學習',points:15},
+  {word:'家',emoji:'🏠',category:'日常',points:12},
+  {word:'跑步',emoji:'🏃',category:'動作',points:20},
+  {word:'吃飯',emoji:'🍚',category:'動作',points:15},
+  {word:'睡覺',emoji:'😴',category:'動作',points:15},
+  {word:'音樂',emoji:'🎵',category:'藝術',points:18},
+  {word:'朋友',emoji:'🤝',category:'社交',points:20},
+  {word:'數字1',emoji:'☝️',category:'數字',points:8},
+  {word:'數字2',emoji:'✌️',category:'數字',points:8},
+  {word:'數字3',emoji:'🤟',category:'數字',points:8},
+  {word:'飛機',emoji:'✈️',category:'交通',points:15},
+];
+const DEFAULT_CATEGORIES = ['食物', '問候', '情感', '自然', '動物', '學習', '日常', '動作', '藝術', '社交', '數字', '交通', '未分類'];
+
+let ALL_WORDS = JSON.parse(localStorage.getItem('sf_words')) || DEFAULT_WORDS;
+let SYSTEM_CATEGORIES = JSON.parse(localStorage.getItem('sf_categories')) || DEFAULT_CATEGORIES;
+let stats = JSON.parse(localStorage.getItem('sf_stats')) || { games:0, hi:0, hits:0, esc:0 };
+
+let activeCategories = new Set();
+let currentSessionMissed = new Set();
+let isWeaknessMode = false;
+let isHitPaused = false; 
+
+let selectedWordIndexes = new Set();
+let enabledWordIndexes = JSON.parse(localStorage.getItem('sf_enabled_indexes')) || null;
+
+(function createSyncIndicator() {
+  const el = document.createElement('div');
+  el.id = 'sync-indicator';
+  el.style.cssText = 'position:fixed;bottom:10px;left:10px;z-index:9999;font-size:11px;font-family:Nunito,sans-serif;font-weight:700;padding:4px 10px;border-radius:20px;transition:all .3s;pointer-events:none;';
+  el.textContent = '☁️ 連線中...';
+  el.style.background = 'rgba(91,159,255,0.2)';
+  el.style.color = '#5B9FFF';
+  el.style.border = '1px solid rgba(91,159,255,0.4)';
+  document.body.appendChild(el);
+})();
+
+function setSyncStatus(status) {
+  const el = $('sync-indicator');
+  if (!el) return;
+  if (status === 'saving') {
+    el.textContent = '☁️ 同步中...';
+    el.style.background = 'rgba(255,215,0,0.15)'; el.style.color = '#FFD700'; el.style.border = '1px solid rgba(255,215,0,0.3)';
+  } else if (status === 'saved') {
+    el.textContent = '✅ 雲端已同步';
+    el.style.background = 'rgba(76,175,80,0.15)'; el.style.color = '#4CAF50'; el.style.border = '1px solid rgba(76,175,80,0.3)';
+    setTimeout(() => setSyncStatus('idle'), 2500);
+  } else if (status === 'error') {
+    el.textContent = '⚠️ 雲端同步失敗（已存本地）';
+    el.style.background = 'rgba(255,107,107,0.15)'; el.style.color = '#FF6B6B'; el.style.border = '1px solid rgba(255,107,107,0.3)';
+  } else {
+    el.textContent = '☁️ 雲端已連線';
+    el.style.background = 'rgba(76,175,80,0.08)'; el.style.color = '#4CAF50'; el.style.border = '1px solid rgba(76,175,80,0.2)';
+  }
+}
+
+function saveToLocalStorage() {
+  localStorage.setItem('sf_words', JSON.stringify(ALL_WORDS));
+  localStorage.setItem('sf_categories', JSON.stringify(SYSTEM_CATEGORIES));
+  localStorage.setItem('sf_stats', JSON.stringify(stats));
+  if (enabledWordIndexes !== null) {
+    localStorage.setItem('sf_enabled_indexes', JSON.stringify(enabledWordIndexes));
+  } else {
+    localStorage.removeItem('sf_enabled_indexes');
+  }
+  saveToFirebase();
+}
+
+async function saveToFirebase() {
+  if (!window._fbReady) return;
+  setSyncStatus('saving');
+  try {
+    const db = window._fbDb, fbRef = window._fbRef, fbSet = window._fbSet;
+    const payload = {
+      words: ALL_WORDS,
+      categories: SYSTEM_CATEGORIES,
+      stats: stats,
+      enabledIndexes: enabledWordIndexes !== null ? enabledWordIndexes : null,
+      lastUpdated: Date.now()
+    };
+    await fbSet(fbRef(db, 'gameData'), payload);
+    setSyncStatus('saved');
+  } catch (e) {
+    console.warn('Firebase 同步失敗：', e);
+    setSyncStatus('error');
+  }
+}
+
+async function loadFromFirebase() {
+  if (!window._fbReady) return;
+  try {
+    const db = window._fbDb, fbRef = window._fbRef, fbGet = window._fbGet;
+    const snapshot = await fbGet(fbRef(db, 'gameData'));
+    if (snapshot.exists()) {
+      const data = snapshot.val();
+      if (Array.isArray(data.words) && data.words.length > 0) {
+        ALL_WORDS = data.words;
+        localStorage.setItem('sf_words', JSON.stringify(ALL_WORDS));
+      }
+      if (Array.isArray(data.categories) && data.categories.length > 0) {
+        SYSTEM_CATEGORIES = data.categories;
+        localStorage.setItem('sf_categories', JSON.stringify(SYSTEM_CATEGORIES));
+      }
+      if (data.stats) {
+        stats = data.stats;
+        localStorage.setItem('sf_stats', JSON.stringify(stats));
+      }
+      enabledWordIndexes = data.enabledIndexes || null;
+      if (enabledWordIndexes !== null) {
+        localStorage.setItem('sf_enabled_indexes', JSON.stringify(enabledWordIndexes));
+      } else {
+        localStorage.removeItem('sf_enabled_indexes');
+      }
+      rebuildCategoryPills();
+      updStats();
+      setSyncStatus('idle');
+      addLog('sys', '☁️ 已從雲端同步最新詞彙資料庫');
+    } else {
+      await saveToFirebase();
+      addLog('sys', '☁️ 已將本地資料初始化上傳至雲端');
+    }
+  } catch (e) {
+    console.warn('Firebase 讀取失敗，使用本地資料：', e);
+    setSyncStatus('error');
+  }
+}
+
+if (window._fbReady) {
+  loadFromFirebase();
+} else {
+  document.addEventListener('firebaseReady', loadFromFirebase);
+}
+
+function switchPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  if(pageId === 'admin') {
+    if(game.running && !cfg.paused) togglePause();
+    $('admin-page').classList.add('active');
+    selectedWordIndexes.clear();
+    renderAdminTable();
+  } else {
+    $('play-page').classList.add('active');
+    resize();
+  }
+}
+
+function rebuildCategoryPills() {
+  const catWrap = $('cat-wrap');
+  if(!catWrap) return;
+  catWrap.innerHTML = '';
+  const usedCats = SYSTEM_CATEGORIES.filter(c => ALL_WORDS.some(w => w.category === c));
+  const oldActive = new Set(activeCategories);
+  activeCategories.clear();
+  
+  usedCats.forEach(c => {
+    if (oldActive.size === 0 || oldActive.has(c)) {
+      activeCategories.add(c);
+    }
+    const p = document.createElement('span');
+    p.className = 'cat-pill' + (activeCategories.has(c) ? ' on' : '');
+    p.textContent = c;
+    p.onclick = () => {
+      if(isWeaknessMode) {
+        isWeaknessMode = false;
+        addLog('sys', '已手動切換類別，自動離開弱點特訓模式。');
+      }
+      if (activeCategories.has(c)) {
+        if (activeCategories.size <= 1) return;
+        activeCategories.delete(c);
+        p.classList.remove('on');
+      } else {
+        activeCategories.add(c);
+        p.classList.add('on');
+      }
+    };
+    catWrap.appendChild(p);
+  });
+}
+
+function addCategory() {
+  const input = $('new-cat-input');
+  const catName = input.value.trim();
+  if(!catName) { alert('請輸入類別名稱！'); return; }
+  if(SYSTEM_CATEGORIES.includes(catName)) { alert('此類別已存在！'); return; }
+  SYSTEM_CATEGORIES.push(catName);
+  input.value = '';
+  addLog('sys', `新增類別：「${catName}」`);
+  saveToLocalStorage();
+  renderAdminTable();
+}
+
+function deleteCategory(catName) {
+  if(catName === '未分類') { alert('「未分類」為系統核心預留空間，不可刪除！'); return; }
+  const linkedWords = ALL_WORDS.filter(w => w.category === catName);
+  let confirmMsg = `確定要刪除「${catName}」類別嗎？`;
+  if(linkedWords.length > 0) {
+    confirmMsg = `「${catName}」類別內目前包含 ${linkedWords.length} 個單字，若刪除該類別，這些單字將會自動被歸類到【未分類】中。\n\n確認移除此類別嗎？`;
+  }
+  if(confirm(confirmMsg)) {
+    ALL_WORDS.forEach(w => { if(w.category === catName) w.category = '未分類'; });
+    SYSTEM_CATEGORIES = SYSTEM_CATEGORIES.filter(c => c !== catName);
+    addLog('sys', `刪下了類別：「${catName}」`);
+    selectedWordIndexes.clear();
+    saveToLocalStorage();
+    renderAdminTable();
+  }
+}
+
+let collapsedCats = new Set();
+let overviewCollapsed = false;
+try {
+  collapsedCats = new Set(JSON.parse(localStorage.getItem('adm_collapsed_cats') || '[]'));
+  overviewCollapsed = localStorage.getItem('adm_overview_collapsed') === '1';
+} catch(e) {}
+
+function saveCollapseState() {
+  try {
+    localStorage.setItem('adm_collapsed_cats', JSON.stringify([...collapsedCats]));
+    localStorage.setItem('adm_overview_collapsed', overviewCollapsed ? '1' : '0');
+  } catch(e) {}
+}
+
+function applyOverviewState() {
+  const list = $('category-box-list');
+  const arrow = $('overview-arrow');
+  const tools = $('overview-tools');
+  if (list) list.style.display = overviewCollapsed ? 'none' : '';
+  if (tools) tools.style.display = overviewCollapsed ? 'none' : '';
+  if (arrow) arrow.style.transform = overviewCollapsed ? 'rotate(-90deg)' : '';
+}
+
+function toggleOverview() {
+  overviewCollapsed = !overviewCollapsed;
+  applyOverviewState();
+  saveCollapseState();
+}
+
+function toggleCategoryCard(catName) {
+  if (collapsedCats.has(catName)) collapsedCats.delete(catName);
+  else collapsedCats.add(catName);
+  saveCollapseState();
+  renderAdminTable();
+}
+
+function setAllCategories(collapse) {
+  collapsedCats = collapse ? new Set(SYSTEM_CATEGORIES) : new Set();
+  saveCollapseState();
+  renderAdminTable();
+}
+
+function renderAdminTable() {
+  const containerList = $('category-box-list');
+  const totalCountEl = $('total-words-count');
+  const selectDropdown = $('adm-cat');
+  const batchSelectDropdown = $('batch-move-cat');
+  const catListWrap = $('admin-cat-list');
+  
+  if(!containerList) return;
+  containerList.innerHTML = '';
+  totalCountEl.textContent = ALL_WORDS.length;
+  
+  catListWrap.innerHTML = SYSTEM_CATEGORIES.map(c => `
+    <span class="admin-cat-tag">
+      ${c}
+      ${c !== '未分類' ? `<button class="admin-cat-del-btn" onclick="deleteCategory('${c}')" title="刪除此類別">✖</button>` : ''}
+    </span>
+  `).join('');
+
+  const prevSelected = selectDropdown.value;
+  selectDropdown.innerHTML = SYSTEM_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+  if (SYSTEM_CATEGORIES.includes(prevSelected)) selectDropdown.value = prevSelected;
+
+  batchSelectDropdown.innerHTML = SYSTEM_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+  SYSTEM_CATEGORIES.forEach(catName => {
+    const catWords = ALL_WORDS.map((w, idx) => ({ ...w, originalIndex: idx })).filter(w => w.category === catName);
+    if(catWords.length === 0 && catName === '未分類') return; 
+
+    const isAllGroupChecked = catWords.length > 0 && catWords.every(item => selectedWordIndexes.has(item.originalIndex));
+
+    const card = document.createElement('div');
+    card.className = 'category-card-box' + (collapsedCats.has(catName) ? ' collapsed' : '');
+    card.innerHTML = `
+      <div class="category-card-header" title="點擊展開／收合">
+        <div class="category-card-title"><span class="cat-arrow">▼</span>📁 類別：${catName}</div>
+        <div class="category-card-badge">共 ${catWords.length} 個單字</div>
+      </div>
+      <div class="category-card-body">
+      <table class="word-table">
+        <thead>
+          <tr>
+            <th style="width: 35px; text-align: center;">
+              <input type="checkbox" class="adm-box-cb" ${isAllGroupChecked ? 'checked' : ''} onclick="toggleSelectGroup('${catName}', this.checked)">
+            </th>
+            <th style="width: 50px">圖示</th>
+            <th>詞彙名稱</th>
+            <th style="width: 60px">分數</th>
+            <th style="width: 120px; text-align: center">操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-cat-${catName}"></tbody>
+      </table>
+      ${catWords.length === 0 ? `<div style="color:#888; font-size:12px; padding:10px; text-align:center;">此類別內目前尚無詞彙單字</div>` : ''}
+      </div>
+    `;
+    card.querySelector('.category-card-header').addEventListener('click', () => toggleCategoryCard(catName));
+    containerList.appendChild(card);
+    
+    const tbody = $(`tbody-cat-${catName}`);
+    if(tbody) {
+      catWords.forEach(item => {
+        const isChecked = selectedWordIndexes.has(item.originalIndex);
+        const isEnabled = enabledWordIndexes !== null && enabledWordIndexes.includes(item.originalIndex);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="text-align: center;">
+            <input type="checkbox" class="adm-box-cb word-item-cb" data-idx="${item.originalIndex}" ${isChecked ? 'checked' : ''} onchange="toggleSelectWord(${item.originalIndex}, this.checked)">
+          </td>
+          <td style="font-size:22px">${item.emoji}</td>
+          <td style="font-weight:700; color:#ffffff;">${item.word} ${isEnabled ? '<span style="font-size:10px;color:#4CAF50;background:rgba(76,175,80,0.15);padding:1px 6px;border-radius:8px;margin-left:4px;">✅ 遊戲中</span>' : ''}</td>
+          <td><span style="color:#FFD700; font-weight:700">${item.points}</span></td>
+          <td style="text-align: center">
+            <button class="abtn abtn-edit" onclick="startEditWord(${item.originalIndex})">修改</button>
+            <button class="abtn abtn-danger" onclick="deleteWord(${item.originalIndex})">刪除</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  });
+  applyOverviewState();
+  updateBatchToolbar();
+  rebuildCategoryPills();
+  updateEnabledStatus();
+}
+
+function toggleSelectWord(idx, isChecked) {
+  if (isChecked) selectedWordIndexes.add(idx);
+  else selectedWordIndexes.delete(idx);
+  updateBatchToolbar();
+}
+
+function toggleSelectGroup(catName, isChecked) {
+  ALL_WORDS.forEach((w, idx) => {
+    if (w.category === catName) {
+      if (isChecked) selectedWordIndexes.add(idx);
+      else selectedWordIndexes.delete(idx);
+    }
+  });
+  renderAdminTable();
+}
+
+function updateBatchToolbar() {
+  const toolbar = $('batch-toolbar');
+  const countEl = $('batch-count');
+  if (selectedWordIndexes.size > 0) {
+    countEl.textContent = selectedWordIndexes.size;
+    toolbar.style.display = 'flex';
+  } else {
+    toolbar.style.display = 'none';
+  }
+}
+
+function batchMoveCategory() {
+  const targetCat = $('batch-move-cat').value;
+  if (!targetCat) return;
+  if (confirm(`確定要將選取的 ${selectedWordIndexes.size} 個詞彙一鍵搬移至「${targetCat}」嗎？`)) {
+    ALL_WORDS.forEach((w, idx) => {
+      if (selectedWordIndexes.has(idx)) w.category = targetCat;
+    });
+    addLog('sys', `後台執行批量操作：搬移 ${selectedWordIndexes.size} 個詞彙至【${targetCat}】`);
+    selectedWordIndexes.clear();
+    saveToLocalStorage();
+    renderAdminTable();
+  }
+}
+
+function batchDeleteWords() {
+  if (selectedWordIndexes.size >= ALL_WORDS.length) {
+    alert('系統保護：不可刪除全部單字，詞彙庫至少需要保留一個單字！');
+    return;
+  }
+  if (confirm(`⚠️ 警報！您正準備一次刪除 ${selectedWordIndexes.size} 個單字，此操作無法復原！\n\n確認要永久刪除這些詞彙嗎？`)) {
+    const sortedIndexes = Array.from(selectedWordIndexes).sort((a, b) => b - a);
+    sortedIndexes.forEach(idx => ALL_WORDS.splice(idx, 1));
+    addLog('sys', `後台執行批量操作：永久刪下了 ${selectedWordIndexes.size} 個詞彙`);
+    selectedWordIndexes.clear();
+    resetAdminForm();
+    saveToLocalStorage();
+    renderAdminTable();
+  }
+}
+
+function applySelectedToGame() {
+  if (selectedWordIndexes.size === 0) {
+    alert('請先勾選至少一個詞彙！');
+    return;
+  }
+  enabledWordIndexes = Array.from(selectedWordIndexes);
+  saveToLocalStorage();
+  addLog('sys', `✅ 已設定 ${enabledWordIndexes.length} 個詞彙專屬進入遊戲（預習本同步更新）`);
+  updateEnabledStatus();
+  alert(`✅ 完成！已將勾選的 ${enabledWordIndexes.length} 個詞彙設定為本局遊戲詞彙。\n預習本也會同步顯示這些詞彙。`);
+}
+
+function clearEnabledWords() {
+  enabledWordIndexes = null;
+  saveToLocalStorage();
+  addLog('sys', '🔄 已清除專屬詞彙設定，恢復使用類別篩選模式。');
+  updateEnabledStatus();
+}
+
+function updateEnabledStatus() {
+  const el = $('enabled-status-bar');
+  if (!el) return;
+  if (enabledWordIndexes !== null && enabledWordIndexes.length > 0) {
+    const validWords = enabledWordIndexes.filter(idx => idx < ALL_WORDS.length).map(idx => ALL_WORDS[idx]);
+    el.style.display = 'flex';
+    el.innerHTML = `<span style="color:#4CAF50;font-weight:900;">✅ 遊戲模式：已指定 <b style="font-size:18px;">${validWords.length}</b> 個詞彙進入遊戲</span>
+      <span style="color:#aaa;font-size:12px;margin-left:8px;">${validWords.map(w=>w.emoji+w.word).join('、')}</span>
+      <button class="abtn abtn-danger" onclick="clearEnabledWords()" style="margin-left:16px;padding:4px 12px;flex-shrink:0;">🔄 清除，恢復類別模式</button>`;
+  } else {
+    el.style.display = 'flex';
+    el.innerHTML = `<span style="color:#888;">📂 遊戲模式：依「類別篩選」選取詞彙（預設）</span>`;
+  }
+}
+
+function saveWord() {
+  const word = $('adm-word').value.trim();
+  const emoji = $('adm-emoji').value.trim() || '🎈';
+  const points = parseInt($('adm-points').value) || 10;
+  const category = $('adm-cat').value;
+  const editIdx = parseInt($('edit-idx').value);
+
+  if(!word) { alert('請填寫詞彙名稱！'); return; }
+
+  if(editIdx === -1) {
+    ALL_WORDS.push({ word, emoji, category, points });
+    addLog('sys', `後台新增詞彙：「${word}」【${category}】`);
+  } else {
+    const oldName = ALL_WORDS[editIdx].word;
+    ALL_WORDS[editIdx] = { word, emoji, category, points };
+    addLog('sys', `後台將「${oldName}」修改為：「${word}」【${category}】`);
+  }
+  selectedWordIndexes.clear();
+  resetAdminForm();
+  saveToLocalStorage();
+  renderAdminTable();
+}
+
+function startEditWord(idx) {
+  const item = ALL_WORDS[idx];
+  $('adm-word').value = item.word;
+  $('adm-emoji').value = item.emoji;
+  $('adm-points').value = item.points;
+  $('adm-cat').value = item.category;
+  $('edit-idx').value = idx;
+  $('form-title').textContent = '📝 正在修改詞彙';
+  $('cancel-btn').style.display = 'inline-block';
+  $('save-btn').textContent = '更新資料';
+}
+
+function deleteWord(idx) {
+  if(ALL_WORDS.length <= 1) { alert('詞彙庫至少需要保留一個詞彙！'); return; }
+  const deletedWord = ALL_WORDS[idx].word;
+  if(confirm(`確認要刪除「${deletedWord}」嗎？`)) {
+    ALL_WORDS.splice(idx, 1);
+    addLog('sys', `後台刪下了詞彙：「${deletedWord}」`);
+    selectedWordIndexes.clear();
+    resetAdminForm();
+    saveToLocalStorage();
+    renderAdminTable();
+  }
+}
+
+function resetAdminForm() {
+  $('adm-word').value = '';
+  $('adm-emoji').value = '';
+  $('adm-points').value = '5';
+  $('edit-idx').value = '-1';
+  $('form-title').textContent = '➕ 新增 / 修改詞彙';
+  $('cancel-btn').style.display = 'none';
+  $('save-btn').textContent = '儲存變更';
+}
+
+function getWords() { 
+  if (isWeaknessMode && currentSessionMissed.size > 0) {
+    return ALL_WORDS.filter(w => currentSessionMissed.has(w.word));
+  }
+  if (enabledWordIndexes !== null && enabledWordIndexes.length > 0) {
+    return enabledWordIndexes
+      .filter(idx => idx < ALL_WORDS.length)
+      .map(idx => ALL_WORDS[idx]);
+  }
+  return ALL_WORDS.filter(w => activeCategories.has(w.category)); 
+}
+
+let cfg = { pairs: 10, timeLimit: 90, paused: false };
+const DIFFS = {
+  easy: { pairs:6, timeLimit:120 },
+  normal: { pairs:10, timeLimit:90 },
+  hard: { pairs:15, timeLimit:90 },
+  extreme: { pairs:20, timeLimit:90 },
+};
+function applyDiff() {
+  const d = $('diff-sel').value, p = DIFFS[d];
+  updatePairs(p.pairs); updateTime(p.timeLimit);
+  $('pairs-sl').value = p.pairs;
+  $('tm-sl').value = p.timeLimit;
+  addLog('sys', `難度設為「${d}」（牌卡數與時間已同步更新）`);
+}
+function updatePairs(v) { cfg.pairs = parseInt(v); $('pairs-val').textContent = v + ' 張'; }
+function updateTime(v) { cfg.timeLimit = parseInt(v); $('tm-val').textContent = v + 's'; }
+
+const LAYOUT_KEY = 'cardFlipLayout';
+function saveLayout() {
+  try {
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify({
+      panel: $('lay-sl').value,
+      ll: $('ll-sl').value,
+      cat: $('sec-cat').checked,
+      stat: $('sec-stat').checked,
+      log: $('sec-log').checked
+    }));
+  } catch(e) {}
+}
+function updateLayout(v, noSave) {
+  v = parseInt(v);
+  $('lay-sl').value = v;
+  document.documentElement.style.setProperty('--panel-w', v + 'vw');
+  $('lay-val').textContent = (100 - v) + '% : ' + v + '%';
+  resize();
+  if (!noSave) saveLayout();
+}
+function updateLLScale(v, noSave) {
+  v = parseInt(v);
+  $('ll-sl').value = v;
+  document.documentElement.style.setProperty('--ll-scale', v / 100);
+  $('ll-val').textContent = v + '%';
+  if (!noSave) saveLayout();
+}
+function toggleSection(noSave) {
+  [['cat','sec-cat'],['stat','sec-stat'],['log','sec-log']].forEach(([k,id]) => {
+    const on = $(id).checked;
+    document.querySelectorAll('.' + id).forEach(el => el.style.display = on ? '' : 'none');
+  });
+  if (noSave !== true) saveLayout();
+}
+function resetLayout() {
+  document.documentElement.style.removeProperty('--panel-w');
+  document.documentElement.style.removeProperty('--ll-scale');
+  ['sec-cat','sec-stat','sec-log'].forEach(id => $(id).checked = true);
+  try { localStorage.removeItem(LAYOUT_KEY); } catch(e) {}
+  toggleSection(true);
+  updateLLScale(100, true);
+  initLayoutUI();
+  resize();
+}
+function initLayoutUI() {
+  const pw = $('panel').getBoundingClientRect().width;
+  const pct = Math.min(50, Math.max(15, Math.round(pw / window.innerWidth * 100)));
+  $('lay-sl').value = pct;
+  $('lay-val').textContent = (100 - pct) + '% : ' + pct + '%';
+}
+(function restoreLayout() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null'); } catch(e) {}
+  if (saved) {
+    updateLayout(saved.panel, true);
+    updateLLScale(saved.ll, true);
+    $('sec-cat').checked = saved.cat !== false;
+    $('sec-stat').checked = saved.stat !== false;
+    $('sec-log').checked = saved.log !== false;
+    toggleSection(true);
+  } else {
+    initLayoutUI();
+  }
+  window.addEventListener('resize', () => {
+    if (!document.documentElement.style.getPropertyValue('--panel-w')) initLayoutUI();
+  });
+})();
+
+function updStats() {
+  $('st-games').textContent = stats.games;
+  $('st-hi').textContent = stats.hi;
+  $('st-hits').textContent = stats.hits;
+  $('st-esc').textContent = stats.esc;
+}
+function addLog(type, msg) {
+  const box = $('log-box');
+  if(!box) return;
+  const r = document.createElement('div');
+  r.className = 'log-row';
+  const tags = {hit:'[打對]',esc:'[打錯]',end:'[結束]',sys:'[系統]'};
+  const tagCls = {hit:'tag-hit',esc:'tag-esc',end:'tag-end',sys:'tag-sys'};
+  r.innerHTML = `<span class="tag ${tagCls[type]||''}">${tags[type]||''}</span>${msg}`;
+  box.prepend(r);
+  while (box.children.length > 40) box.removeChild(box.lastChild);
+}
+
+let currentPreviewWords = [];
+
+function openPreview() {
+  let wordsToPreview;
+  const header = document.querySelector('.preview-header p');
+
+  if (enabledWordIndexes !== null && enabledWordIndexes.length > 0) {
+    wordsToPreview = enabledWordIndexes
+      .filter(idx => idx < ALL_WORDS.length)
+      .map(idx => ALL_WORDS[idx]);
+    if (header) header.textContent = `✅ 顯示後台指定的 ${wordsToPreview.length} 個詞彙，點擊卡牌或使用下方工具列切換！`;
+  } else {
+    wordsToPreview = ALL_WORDS.filter(w => activeCategories.has(w.category));
+    if (header) header.textContent = `點擊個別卡牌或使用下方工具列一鍵切換，配合手語教材進行記憶預習吧！`;
+  }
+
+  currentPreviewWords = wordsToPreview;
+  const grid = $('preview-card-grid');
+  grid.innerHTML = '';
+  
+  if (wordsToPreview.length === 0) {
+    grid.innerHTML = `<div style="color:#FF6B6B; font-weight:700; grid-column:1/-1; text-align:center; padding:20px;">⚠️ 目前沒有任何詞彙可預習，請先至管理後台勾選詞彙或開啟類別！</div>`;
+  } else {
+    wordsToPreview.forEach(w => {
+      const card = document.createElement('div');
+      card.className = 'flashcard';
+      card.innerHTML = `
+        <span class="c-cat">${w.category}</span>
+        <span class="c-emoji">${w.emoji}</span>
+        <span class="c-word">${w.word}</span>
+      `;
+      card.onclick = () => { card.classList.toggle('flipped'); };
+      grid.appendChild(card);
+    });
+  }
+  $('preview-overlay').style.display = 'flex';
+}
+
+function exportCardsImage(showWord) {
+  const words = currentPreviewWords;
+  if (!words || words.length === 0) { alert('目前沒有可匯出的詞彙！'); return; }
+
+  const PW = 2480, PH = 3508, MARGIN = 120, HEAD = 230, COLS = 7, GAP = 20;
+  const CW = Math.floor((PW - MARGIN * 2 - GAP * (COLS - 1)) / COLS);
+  const CH = 340;
+  const rows = Math.floor((PH - MARGIN - HEAD - MARGIN + GAP) / (CH + GAP));
+  const perPage = rows * COLS;
+  const pages = Math.ceil(words.length / perPage);
+  const WORD_FONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC","Heiti TC",sans-serif';
+  const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  const modeName = showWord ? '含中文' : '空白練習版';
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  const pageCanvases = [];
+  for (let p = 0; p < pages; p++) {
+    const c = document.createElement('canvas');
+    c.width = PW; c.height = PH;
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, PW, PH);
+
+    g.fillStyle = '#222';
+    g.textBaseline = 'alphabetic';
+    g.textAlign = 'left';
+    g.font = `900 80px ${WORD_FONT}`;
+    g.fillText(`詞彙預習卡片（${modeName}）`, MARGIN, MARGIN + 70);
+    g.font = `500 44px ${WORD_FONT}`;
+    g.fillStyle = '#666';
+    g.fillText(`共 ${words.length} 個詞彙 第 ${p + 1} / ${pages} 頁`, MARGIN, MARGIN + 140);
+    if (!showWord) {
+      g.textAlign = 'right';
+      g.fillText('姓名：____________ 日期：____________', PW - MARGIN, MARGIN + 140);
+    }
+
+    const slice = words.slice(p * perPage, (p + 1) * perPage);
+    slice.forEach((w, i) => {
+      const col = i % COLS, row = Math.floor(i / COLS);
+      const x = MARGIN + col * (CW + GAP);
+      const y = HEAD + MARGIN + row * (CH + GAP);
+
+      g.lineWidth = 3;
+      g.strokeStyle = '#444';
+      roundRect(g, x, y, CW, CH, 18);
+      g.stroke();
+
+      g.textAlign = 'left';
+      g.fillStyle = '#999';
+      g.font = `500 24px ${WORD_FONT}`;
+      g.fillText(w.category || '', x + 14, y + 36);
+
+      g.textAlign = 'center';
+      g.fillStyle = '#000';
+      g.font = `120px ${EMOJI_FONT}`;
+      g.fillText(w.emoji, x + CW / 2, y + 190);
+
+      if (showWord) {
+        let size = 52;
+        g.fillStyle = '#111';
+        do {
+          g.font = `900 ${size}px ${WORD_FONT}`;
+          size -= 2;
+        } while (g.measureText(w.word).width > CW - 24 && size > 20);
+        g.fillText(w.word, x + CW / 2, y + CH - 40);
+      } else {
+        g.strokeStyle = '#888';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(x + 24, y + CH - 44);
+        g.lineTo(x + CW - 24, y + CH - 44);
+        g.stroke();
+      }
+    });
+
+    pageCanvases.push(c);
+  }
+  const pdfBlob = canvasesToPDF(pageCanvases);
+  const url = URL.createObjectURL(pdfBlob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `詞彙預習卡片_${modeName}.pdf`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  addLog('sys', `已匯出 PDF（${pages} 頁，${words.length} 個詞彙）`);
+}
+
+function canvasesToPDF(canvases) {
+  const enc = new TextEncoder();
+  const PWpt = 595.28, PHpt = 841.89;
+  const chunks = [];
+  const offsets = [];
+  let pos = 0;
+  const push = (d) => { const u = typeof d === 'string' ? enc.encode(d) : d; chunks.push(u); pos += u.length; };
+  const startObj = (id) => { offsets[id] = pos; push(`${id} 0 obj\n`); };
+
+  const n = canvases.length;
+  push('%PDF-1.4\n');
+  startObj(1); push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  const kids = [];
+  for (let i = 0; i < n; i++) kids.push(`${3 + i * 3} 0 R`);
+  startObj(2); push(`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${n} >>\nendobj\n`);
+
+  canvases.forEach((c, i) => {
+    const pageId = 3 + i * 3, contId = pageId + 1, imgId = pageId + 2;
+    const b64 = c.toDataURL('image/jpeg', 0.92).split(',')[1];
+    const bin = atob(b64);
+    const jpg = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) jpg[k] = bin.charCodeAt(k);
+
+    startObj(pageId);
+    push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PWpt} ${PHpt}] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contId} 0 R >>\nendobj\n`);
+    const content = `q ${PWpt} 0 0 ${PHpt} 0 0 cm /Im0 Do Q`;
+    startObj(contId);
+    push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
+    startObj(imgId);
+    push(`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
+    push(jpg);
+    push('\nendstream\nendobj\n');
+  });
+
+  const total = 3 + n * 3;
+  const xrefPos = pos;
+  let xref = `xref\n0 ${total}\n0000000000 65535 f \n`;
+  for (let id = 1; id < total; id++) xref += String(offsets[id]).padStart(10, '0') + ' 00000 n \n';
+  push(xref);
+  push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+function closePreview() { $('preview-overlay').style.display = 'none'; }
+
+function flipAllCards(shouldHideText) {
+  document.querySelectorAll('.flashcard').forEach(card => {
+    if (shouldHideText) card.classList.add('flipped');
+    else card.classList.remove('flipped');
+  });
+}
+
+const game = { running:false, over:false, peeking:false, sid:0, score:0, timeLeft:60, moves:0, matched:0, total:0 };
+let cards = [], opened = [], busy = false, tickInt = null, pendingHit = null;
+const MENU_HTML = `<h1>🃏 手語翻牌</h1><p class="sub">翻開一張牌，看圖示與詞彙，打出手語！</p><p style="color:#666;font-size:12px;margin-bottom:20px">點擊卡牌翻開 &nbsp;|&nbsp; 翻牌後請打出手語，Y＝打對 N＝打錯</p><div><button class="gbtn preview-btn" onclick="openPreview()">🃏 預習本次詞彙</button><button class="gbtn" id="main-btn" onclick="isWeaknessMode=false; startGame();">直接開始遊戲</button></div>`;
+
+document.addEventListener('keydown', e => {
+  if ($('admin-page').classList.contains('active')) return;
+  if (game.running && isHitPaused) {
+    e.preventDefault();
+    const k = e.key.toLowerCase();
+    if (k === 'y' || k === 'enter') judgeSign(true);
+    else if (k === 'n' || k === 'escape') judgeSign(false);
+  }
+});
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function updHud() {
+  $('sc-el').textContent = game.score; $('tm-el').textContent = game.timeLeft;
+  $('pairs-el').textContent = game.matched + '/' + game.total; $('moves-el').textContent = game.moves;
+}
+function floatText(el, text, color) {
+  const w = $('cv-wrap').getBoundingClientRect(), r = el.getBoundingClientRect(), d = document.createElement('div');
+  d.className = 'ftxt'; d.textContent = text; d.style.color = color;
+  d.style.left = (r.left - w.left + r.width / 2) + 'px'; d.style.top = (r.top - w.top + r.height / 3) + 'px';
+  $('cv-wrap').appendChild(d); setTimeout(() => d.remove(), 1000);
+}
+
+function startGame() {
+  const seen = new Set();
+  const picked = shuffle(getWords().slice()).filter(w => !seen.has(w.word) && seen.add(w.word)).slice(0, cfg.pairs);
+  if (!picked.length) { alert('目前沒有可用詞彙，請先至管理後台勾選詞彙或開啟類別！'); return; }
+  cards = picked.map(w => ({ word:w }));
+  pendingHit = null; busy = false; clearInterval(tickInt);
+  if (!isWeaknessMode) currentSessionMissed.clear();
+  game.sid++;
+  Object.assign(game, { running:true, over:false, peeking:false, score:0, timeLeft:cfg.timeLimit, moves:0, matched:0, total:picked.length });
+  cfg.paused = false; isHitPaused = false;
+  $('pp-btn').textContent = '⏸ 暫停'; $('board-wrap').classList.remove('paused');
+  $('live-learning-box').style.display = 'none'; $('ov').style.display = 'none';
+  const board = $('board'); board.innerHTML = '';
+  cards.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'mc'; d.dataset.i = i;
+    d.innerHTML = '<div class="mc-in"><div class="mc-b">?</div><div class="mc-f"><span class="mc-em">' + c.word.emoji + '</span><span class="mc-wd">' + c.word.word + '</span></div></div>';
+    d.onclick = () => flipCard(d);
+    board.appendChild(d);
+  });
+  layoutBoard(); updHud(); startTimer();
+}
+
+function startTimer() {
+  clearInterval(tickInt);
+  tickInt = setInterval(() => {
+    if (!game.running || cfg.paused || isHitPaused || game.peeking) return;
+    game.timeLeft--; $('tm-el').textContent = game.timeLeft;
+    if (game.timeLeft <= 0) endGame(false);
+  }, 1000);
+}
+
+function flipCard(el) {
+  if (!game.running || cfg.paused || isHitPaused) return;
+  if (el.classList.contains('open')) return;
+  const word = cards[el.dataset.i].word;
+  el.classList.add('open');
+  pendingHit = { word, el };
+  $('ll-em').textContent = word.emoji; $('ll-wd').textContent = word.word;
+  $('live-learning-box').style.display = 'block'; isHitPaused = true;
+  addLog('sys', `翻開「${word.word}」${word.emoji}，等待打手語判定…`);
+}
+
+function award(word, el) {
+  const pts = word.points; game.score += pts;
+  floatText(el, '+' + pts, '#fff');
+  if (isWeaknessMode) currentSessionMissed.delete(word.word);
+  addLog('hit', `「${word.word}」${word.emoji} 手語正確 +${pts}分`);
+}
+
+function judgeSign(correct) {
+  if (!isHitPaused || !pendingHit) return;
+  const { word, el } = pendingHit; pendingHit = null;
+  if (correct) {
+    el.classList.add('done'); award(word, el); game.moves++; stats.hits++;
+  } else {
+    el.classList.add('wrong'); stats.esc++;
+    floatText(el, '手語打錯 +0', '#FF6B6B');
+    currentSessionMissed.add(word.word);
+    addLog('esc', `「${word.word}」手語打錯，本題不加分`);
+  }
+  updStats(); game.matched++;
+  isHitPaused = false; $('live-learning-box').style.display = 'none';
+  updHud();
+  if (game.matched >= game.total) endGame(true);
+}
+
+function endGame(win) {
+  if (game.over) return;
+  game.running = false; game.over = true; clearInterval(tickInt); stats.games++;
+  const perfectBonus = win && game.moves === game.total ? 10 : 0;
+  const bonus = win ? game.timeLeft * 0.1 : 0;
+  game.score += perfectBonus + bonus;
+  if (game.score > stats.hi) stats.hi = game.score;
+
+  document.querySelectorAll('#board .mc:not(.open)').forEach(d => currentSessionMissed.add(cards[d.dataset.i].word.word));
+  saveToLocalStorage(); updStats(); updHud();
+  let reviewHtml;
+  if (currentSessionMissed.size > 0) {
+    const missed = ALL_WORDS.filter(w => currentSessionMissed.has(w.word));
+    reviewHtml = `
+      <div class="review-container">
+        <div class="review-title">⚠️ 本局未翻到或打錯的手語詞彙：</div>
+        <div class="review-list">${missed.map(w => `${w.emoji} <b>${w.word}</b>`).join(' &nbsp;|&nbsp; ')}</div>
+      </div>
+      <button class="gbtn" style="background:#FF6B6B; color:#fff; font-size:15px; padding:10px 24px; margin-bottom:10px;" onclick="startWeakness特訓()">🎯 開啟【弱點加強特訓關卡】</button>`;
+  } else reviewHtml = `<p style="color:#4CAF50; font-weight:700; margin:15px 0;">🎉 太完美了！每個手語都打對了！</p>`;
+  const ov = $('ov');
+  ov.innerHTML = `
+    <h1>${win ? '🎉 全部翻完！' : '⏰ 時間到！'}</h1>
+    <div class="fscore">${game.score}</div>
+    <div class="flab">分</div>
+    <p style="color:#888;font-size:13px">已翻 ${game.matched}/${game.total} 打對 ${game.moves}${perfectBonus ? ' 完全答對獎勵 +10分' : ''}${bonus ? ' 速度獎勵 +' + bonus.toFixed(1) + '分' : ''} 最高紀錄：${stats.hi} 分</p>
+    ${reviewHtml}
+    <div style="margin-top:10px;">
+      <button class="gbtn preview-btn" onclick="openPreview()">🃏 預習本次詞彙</button>
+      <button class="gbtn" onclick="isWeaknessMode=false;startGame()">重新正常開局</button>
+    </div>`;
+  ov.style.display = 'flex';
+  $('live-learning-box').style.display = 'none';
+}
+
+function startWeakness特訓() {
+  isWeaknessMode = true;
+  addLog('sys', `⚡ 啟動弱點特訓！本局將只會出現剛才漏掉的 ${currentSessionMissed.size} 個生字。`);
+  startGame();
+}
+
+function togglePause() {
+  if (!game.running || isHitPaused || game.peeking) return;
+  cfg.paused = !cfg.paused;
+  $('pp-btn').textContent = cfg.paused ? '▶ 繼續' : '⏸ 暫停';
+  $('board-wrap').classList.toggle('paused', cfg.paused);
+  addLog('sys', cfg.paused ? '遊戲已暫停' : '遊戲已恢復');
+}
+
+function panelReset() {
+  clearInterval(tickInt); game.sid++;
+  Object.assign(game, { running:false, over:false, peeking:false, score:0, timeLeft:cfg.timeLimit, moves:0, matched:0, total:0 });
+  cfg.paused = false; isHitPaused = false; busy = false; pendingHit = null; opened = [];
+  $('pp-btn').textContent = '⏸ 暫停'; $('board-wrap').classList.remove('paused');
+  $('board').innerHTML = ''; updHud();
+  $('live-learning-box').style.display = 'none'; $('preview-overlay').style.display = 'none';
+  const ov = $('ov'); ov.innerHTML = MENU_HTML; ov.style.display = 'flex';
+  addLog('sys', '遊戲已重置');
+}
+
+rebuildCategoryPills();
+updStats();
+</script>
+</body>
+</html>

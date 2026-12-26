@@ -615,6 +615,19 @@ img{max-width:100%}
 .mc-wd{max-width:100%;overflow-wrap:anywhere;line-height:1.2}
 
 </style>
+<style id="hud-compact-20261226">
+/* HUD compact clear */
+#hud{flex-wrap:wrap!important;gap:4px 14px!important;padding:6px 10px 7px!important;background:linear-gradient(90deg,#f3edff,#e9e1fb)!important;border-bottom:1px solid #c9b8ec!important}
+#hud .hv{min-width:44px}
+#hud .hl{font-size:11px!important;font-weight:800;color:#5b4a86!important;letter-spacing:.5px}
+#hud .hd{font-size:19px!important;color:#333876!important;line-height:1.15}
+#hud #tm-el{color:#704dad}
+#pause-bar{flex:1 1 100%!important;width:100%;margin-left:0!important;display:flex!important;flex-wrap:nowrap!important;overflow:visible!important;gap:5px!important}
+#pause-bar .hbtn{flex:1 1 0!important;min-width:0!important;min-height:32px!important;height:32px;padding:3px 4px!important;font-size:12.5px!important;font-weight:900!important;color:#333876!important;background:linear-gradient(180deg,#fff,#efe9fb)!important;border:1.5px solid #b9a3e3!important;border-radius:999px!important;box-shadow:none!important;white-space:nowrap!important;display:inline-flex;align-items:center;justify-content:center}
+#pause-bar .teacher-btn{flex:1.35 1 0!important;background:linear-gradient(180deg,#ffe9a8,#ffd970)!important;border-color:#d9a92e!important;color:#5c4300!important}
+#pause-bar .admin-btn{flex:1.2 1 0!important}
+@media(max-width:420px){#hud{gap:3px 10px!important;padding:5px 8px 6px!important}#hud .hv{min-width:40px}#hud .hd{font-size:17px!important}#pause-bar{gap:4px!important}#pause-bar .hbtn{font-size:11.5px!important;padding:2px 2px!important}}
+</style>
 </head>
 <body>
 
@@ -622,15 +635,15 @@ img{max-width:100%}
   <div id="play-page" class="page active">
     <div id="game-area">
       <div id="hud">
-        <div class="hv"><span class="hl">SCORE</span><span class="hd" id="sc-el">0</span></div>
-        <div class="hv"><span class="hl">TIME LEFT</span><span class="hd" style="color:#704dad"><span id="tm-el">60</span>s</span></div>
-        <div class="hv" id="team-hv" style="display:none"><span class="hl">TEAM / PLAYER</span><span class="hd" style="color:#FF9F1C;font-size:18px" id="team-el">-</span></div>
-        <div class="hv"><span class="hl">CARDS</span><span class="hd" style="color:#2b6ea8" id="pairs-el">0/0</span></div>
-        <div class="hv"><span class="hl">CORRECT</span><span class="hd" style="color:#fff" id="moves-el">0</span></div>
+        <div class="hv"><span class="hl">分數</span><span class="hd" id="sc-el">0</span></div>
+        <div class="hv"><span class="hl">剩餘時間</span><span class="hd" style="color:#704dad"><span id="tm-el">60</span>s</span></div>
+        <div class="hv" id="team-hv" style="display:none"><span class="hl">隊伍／玩家</span><span class="hd" style="color:#FF9F1C;font-size:18px" id="team-el">-</span></div>
+        <div class="hv"><span class="hl">卡片</span><span class="hd" style="color:#2b6ea8" id="pairs-el">0/0</span></div>
+        <div class="hv"><span class="hl">答對</span><span class="hd" style="color:#1f7a5c" id="moves-el">0</span></div>
         <div id="pause-bar">
           <button class="hbtn" id="pp-btn" onclick="togglePause()">⏸ 暫停</button>
           <button class="hbtn" onclick="panelReset()">🔄 重置</button>
-          <a class="hbtn teacher-btn" href="./teacher.html" style="text-decoration:none;display:inline-flex;align-items:center">👩‍🏫 老師工具</a><button class="hbtn" id="panel-toggle" onclick="togglePanel()" aria-expanded="false">⚙️ 設定</button><button class="hbtn admin-btn" onclick="switchPage('admin')">⚙️ 詞彙資料庫管理後台</button>
+          <a class="hbtn teacher-btn" href="./teacher.html" style="text-decoration:none;display:inline-flex;align-items:center">👩‍🏫 老師工具</a><button class="hbtn" id="panel-toggle" onclick="togglePanel()" aria-expanded="false">⚙️ 設定</button><button class="hbtn admin-btn" onclick="switchPage('admin')">⚙️ 詞彙後台</button>
         </div>
       </div>
       <div id="cv-wrap">

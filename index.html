@@ -294,13 +294,26 @@ input[type=checkbox].adm-box-cb {
   .hd{font-size:16px}
   #live-learning-box{left:auto;right:10px;top:10px;bottom:auto;width:min(220px,42vw)}
 }
+
+/* ⚙️ 設定全屏面板：按下設定只顯示控制面板，關閉回遊戲 */
+#panel-toggle{display:inline-flex!important;align-items:center;justify-content:center}
+#panel{display:none!important}
+body.settings-open #game-area{display:none!important}
+body.settings-open #panel{display:flex!important;position:fixed;inset:0;z-index:300;width:100%!important;min-width:0!important;max-width:none!important;max-height:none!important;height:100dvh;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;background:#0a0828;border:none;padding:0 12px calc(24px + env(safe-area-inset-bottom))}
+body.settings-open #panel>*{width:min(760px,100%);flex-shrink:0}
+#panel .settings-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 4px 12px;background:#0a0828;border-bottom:1px solid rgba(255,215,0,.25)}
+#panel .settings-head .st{font-size:18px;font-weight:900;color:#FFD700;white-space:nowrap}
+#panel .settings-close{background:#FFD700;border:none;color:#241a00;font-family:inherit;font-size:14px;font-weight:900;padding:9px 18px;border-radius:999px;cursor:pointer;white-space:nowrap;flex-shrink:0;min-height:44px}
+#pause-bar{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;max-width:100%}
+#pause-bar::-webkit-scrollbar{display:none}
+.hbtn{white-space:nowrap!important;flex-shrink:0}
+.hbtn.admin-btn{max-width:none!important}
 </style>
 </head>
 <body>
 
 <div id="game-app-container">
   <div id="play-page" class="page active">
-  <script>if(innerWidth<=760&&innerHeight>innerWidth)document.getElementById("play-page").classList.add("panel-collapsed");</script>
     <div id="game-area">
       <div id="hud">
         <div class="hv"><span class="hl">SCORE</span><span class="hd" id="sc-el">0</span></div>
@@ -311,7 +324,7 @@ input[type=checkbox].adm-box-cb {
         <div id="pause-bar">
           <button class="hbtn" id="pp-btn" onclick="togglePause()">⏸ 暫停</button>
           <button class="hbtn" onclick="panelReset()">🔄 重置</button>
-          <a class="hbtn teacher-btn" href="./teacher.html" style="text-decoration:none;display:inline-flex;align-items:center">👩‍🏫 老師工具</a><button class="hbtn" id="panel-toggle" onclick="document.getElementById('play-page').classList.toggle('panel-collapsed');setTimeout(resize,60)">⚙️ 設定</button><button class="hbtn admin-btn" onclick="switchPage('admin')">⚙️ 詞彙資料庫管理後台</button>
+          <a class="hbtn teacher-btn" href="./teacher.html" style="text-decoration:none;display:inline-flex;align-items:center">👩‍🏫 老師工具</a><button class="hbtn" id="panel-toggle" onclick="togglePanel()" aria-expanded="false">⚙️ 設定</button><button class="hbtn admin-btn" onclick="switchPage('admin')">⚙️ 詞彙資料庫管理後台</button>
         </div>
       </div>
       <div id="cv-wrap">
@@ -362,7 +375,8 @@ input[type=checkbox].adm-box-cb {
     </div>
     
     <div id="panel">
-      <div class="pt">⚙️ 遊戲自訂控制面板</div>
+      <div class="settings-head"><span class="st">⚙️ 遊戲設定</span><button class="settings-close" onclick="closeSettings()">✕ 回遊戲</button></div>
+    <div class="pt">⚙️ 遊戲自訂控制面板</div>
       <div class="ps">
         <div class="pl">難度模式連動預設</div>
         <select id="diff-sel" onchange="applyDiff()">
@@ -1461,6 +1475,10 @@ function togglePause() {
   addLog('sys', cfg.paused ? '遊戲已暫停' : '遊戲已恢復');
 }
 
+function openSettings(){document.body.classList.add('settings-open');var b=document.getElementById('panel-toggle');if(b)b.setAttribute('aria-expanded','true');var p=document.getElementById('panel');if(p)p.scrollTop=0;}
+function closeSettings(){document.body.classList.remove('settings-open');var b=document.getElementById('panel-toggle');if(b)b.setAttribute('aria-expanded','false');requestAnimationFrame(function(){if(typeof resize==='function')resize();});}
+function togglePanel(){if(document.body.classList.contains('settings-open'))closeSettings();else openSettings();}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('settings-open'))closeSettings();});
 function panelReset() {
   clearInterval(tickInt); game.sid++;
   Object.assign(game, { running:false, over:false, peeking:false, score:0, timeLeft:cfg.timeLimit, moves:0, matched:0, total:0 });

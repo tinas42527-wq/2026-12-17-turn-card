@@ -309,6 +309,151 @@ body.settings-open #panel>*{width:min(760px,100%);flex-shrink:0}
 .hbtn{white-space:nowrap!important;flex-shrink:0}
 .hbtn.admin-btn{max-width:none!important}
 </style>
+<style>/*pastel-tidy-20261226*/
+/* ===== 清爽浪漫粉嫩整理 pastel-tidy-20261226（覆蓋層；玩法/邏輯未動） ===== */
+:root{--ink:#5b4a68;--muted:#8a7a96;--pink:#c94f7c;--pink-soft:#f7a8c4;--lav:#c9b8ec;--line:#f0d9e8;--line2:#f6e3ee}
+body{background:linear-gradient(160deg,#fff5f8 0%,#f3efff 55%,#eaf7f0 100%);color:var(--ink)}
+::selection{background:#f9cfe0;color:#7a2f52}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #f0a8c8;outline-offset:2px}
+#panel::-webkit-scrollbar,#admin-page::-webkit-scrollbar,#preview-overlay::-webkit-scrollbar{width:8px}
+#panel::-webkit-scrollbar-thumb,#admin-page::-webkit-scrollbar-thumb,#preview-overlay::-webkit-scrollbar-thumb{background:#ecc9dd;border-radius:99px}
+/* HUD */
+#hud{background:rgba(255,255,255,.9);border-bottom:1px solid var(--line);box-shadow:0 4px 16px rgba(180,140,190,.12)}
+.hl{color:var(--muted)} .hd{color:var(--pink)} #lives-el{color:#e05a7a}
+#combo-el{background:linear-gradient(135deg,#e5638f,#f08a5d);box-shadow:0 3px 10px rgba(229,99,143,.35)}
+.hbtn{background:#fff;border:1px solid #ecd3e6;color:var(--ink);border-radius:999px;box-shadow:0 2px 8px rgba(180,140,190,.14)}
+.hbtn:hover{background:#fff0f6;transform:translateY(-1px)}
+.hbtn.admin-btn{background:#efe8fd;border-color:#cdbcf0;color:#6d4fa1}
+.hbtn.admin-btn:hover{background:#e4d7fb}
+.hbtn.teacher-link,.hbtn.teacher-btn{background:linear-gradient(135deg,#f9b8d0,#d9c6f5);border-color:#f0a8c8;color:#6b3a5b}
+.hbtn.teacher-link:hover,.hbtn.teacher-btn:hover{background:linear-gradient(135deg,#f7a8c4,#c9b8ec)}
+#team-hud-name{color:var(--ink)}
+.tpill{background:#fff;border:1px solid #e6d2ea;color:#6b5878;box-shadow:0 2px 6px rgba(180,140,190,.1)}
+.tpill.cur{border-color:#f0a8c8;background:#fdeef5;color:var(--ink)} .tpill b{color:var(--pink)}
+/* 即時學習提示 */
+#live-learning-box{background:rgba(255,255,255,.97);border:2px solid #f3b8d2;border-radius:18px;box-shadow:0 10px 28px rgba(180,140,190,.28)}
+.ll-title{color:var(--pink)} .ll-word{color:var(--ink)}
+.ll-tip{color:var(--muted);border-top-color:var(--line)} .ll-keyhint{color:var(--muted)}
+.ll-judge .ok{background:linear-gradient(135deg,#57b98a,#2f8f62)} .ll-judge .ng{background:linear-gradient(135deg,#f09aab,#d95d72)}
+/* 開始/結算覆蓋層 */
+#ov{background:linear-gradient(160deg,rgba(255,245,248,.95),rgba(243,239,255,.95) 55%,rgba(234,247,240,.95))}
+#ov h1{color:var(--pink);background:linear-gradient(120deg,#e5638f,#9b7ede);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#ov .sub{color:var(--muted)} .fscore{color:var(--ink)} .flab{color:var(--muted)}
+.gbtn{background:linear-gradient(135deg,#f9b8d0,#d9c6f5);color:#5b3350;border-radius:999px;box-shadow:0 6px 18px rgba(240,168,200,.45)}
+.gbtn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 9px 22px rgba(240,168,200,.55)}
+.gbtn.preview-btn{background:linear-gradient(135deg,#bfe0f7,#bfe8d2);color:#2f5d6b}
+.gbtn.preview-btn:hover{box-shadow:0 9px 22px rgba(168,212,240,.55)}
+.review-container{background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:14px}
+.review-title{color:#d95d72} .review-list{color:var(--ink)}
+.tb th{color:var(--muted)} .tb td{color:#6b5878;border-bottom-color:var(--line2)}
+.tb tr.cur td{background:#fdeef5;color:var(--ink)} .tb td.tot{color:var(--pink)}
+.tmembers span{background:#fff;border:1px solid #e6d2ea;color:var(--ink)}
+.team-champ{color:var(--pink)}
+#touch-hint{background:rgba(255,255,255,.94);color:var(--ink);border:1px solid #f3b8d2;box-shadow:0 6px 16px rgba(180,140,190,.25)}
+/* 詞彙預習 */
+#preview-overlay{background:linear-gradient(160deg,#fff5f8,#f3efff 55%,#eaf7f0)}
+.preview-header h2{color:var(--pink)} .preview-header p{color:var(--muted)}
+.tbtn{background:#fff;border:1px solid #ddc8f2;color:#6d4fa1;box-shadow:0 2px 8px rgba(180,140,190,.12)}
+.tbtn:hover{background:linear-gradient(135deg,#bfe0f7,#bfe8d2);border-color:#a8d4f0;color:#2f5d6b}
+.flashcard{background:linear-gradient(160deg,#fff,#fdf3f8);border:2px solid var(--line);border-radius:16px;box-shadow:0 6px 16px rgba(180,140,190,.14)}
+.flashcard:nth-child(4n+2){background:linear-gradient(160deg,#fff,#f3efff)}
+.flashcard:nth-child(4n+3){background:linear-gradient(160deg,#fff,#eaf7f0)}
+.flashcard:nth-child(4n+4){background:linear-gradient(160deg,#fff,#eef6fd)}
+.flashcard:hover{border-color:#f0a8c8;box-shadow:0 10px 22px rgba(240,168,200,.35)}
+.flashcard .c-word{color:var(--ink)}
+.flashcard .c-cat{color:#8a6fa8;background:#f6eefb}
+.flashcard.flipped .c-word{text-shadow:0 0 8px rgba(201,79,124,.4)}
+.flashcard.flipped::after{color:var(--pink);background:#fdeef5}
+/* 設定面板 */
+#panel{background:rgba(255,251,253,.98);border-left:1px solid var(--line)}
+body.settings-open #panel{background:linear-gradient(160deg,#fff5f8,#f3efff 55%,#eaf7f0)!important}
+#panel .settings-head{background:rgba(255,245,248,.97);border-bottom:1px solid var(--line)}
+#panel .settings-head .st{color:var(--pink)}
+#panel .settings-close{background:linear-gradient(135deg,#f9b8d0,#d9c6f5);color:#5b3350;box-shadow:0 4px 12px rgba(240,168,200,.4)}
+.pt{color:var(--pink);letter-spacing:1.5px;border-bottom-color:var(--line2)}
+.ps{border-bottom-color:var(--line2)} .pl{color:var(--muted)}
+select,input[type=text],input[type=number],.adm-select-input{background:#fff;color:var(--ink);border:1px solid #e6d2ea;border-radius:10px}
+input[type=range],input[type=checkbox]{accent-color:#e77aa8}
+input::placeholder,textarea::placeholder{color:#b8a6c2!important}
+.rrow{color:#7d6a8c}
+.pbtn{background:linear-gradient(135deg,#fdeef5,#efe8fd);border:1px solid #f0c6dc;color:#9c4470;border-radius:999px}
+.pbtn:hover{background:linear-gradient(135deg,#fbdce9,#e4d7fb)}
+.log-row{color:#7d6a8c;border-bottom-color:var(--line2)}
+.tag-hit{color:#2f8f62} .tag-esc{color:#d95d72} .tag-sys{color:#4a7fc9}
+.cat-pill{background:#fff;border:1px solid #e6d2ea;color:#7d6a8c}
+.cat-pill.on{background:linear-gradient(135deg,#fbdce9,#e4d7fb);border-color:#e79ec2;color:#8c3a63}
+.stat-cell{background:#fdf3f8;border:1px solid #f6e0ec;border-radius:12px}
+.stat-n{color:var(--ink)} .stat-l{color:var(--muted)}
+/* 老師工具（面板內） */
+.teacher-box textarea{background:#fff;color:var(--ink);border:1px solid #e6d2ea;border-radius:12px}
+.teacher-note{color:var(--muted)}
+.teacher-group{background:#fdf6fa;border:1px solid var(--line);border-left:4px solid #f0a8c8;color:var(--ink);border-radius:12px}
+.teacher-group b{color:var(--ink)}
+.teacher-table-wrap{border:1px solid var(--line);border-radius:12px}
+.teacher-table th{color:#9c4470;background:#fdeef5}
+.teacher-table td{color:#6b5878;border-bottom-color:#f9ecf3}
+.teacher-table td:first-child{color:var(--ink)}
+.teacher-danger{border-color:#f2b8c2!important;color:#b03a52!important;background:#fdeef0!important}
+/* 後端管理 */
+#admin-page{background:linear-gradient(160deg,#fff5f8,#f3efff 55%,#eaf7f0);color:var(--ink)}
+.admin-header{border-bottom:2px solid #f0c6dc} .admin-title{color:var(--pink)}
+.admin-box{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 18px rgba(180,140,190,.13)}
+.admin-box h3{color:#9c4470;border-bottom:1px dashed #f0c6dc}
+.form-group label{color:var(--muted)}
+.form-group input[type=text],.form-group input[type=number]{background:#fff;color:var(--ink);border:1px solid #e6d2ea;border-radius:10px}
+.abtn{border-radius:999px;padding:7px 16px}
+.abtn-primary{background:linear-gradient(135deg,#f9b8d0,#d9c6f5);color:#5b3350}
+.abtn-primary:hover{background:linear-gradient(135deg,#f7a8c4,#c9b8ec)}
+.abtn-danger{background:linear-gradient(135deg,#f6c3cd,#f09aab);color:#7a2436}
+.abtn-danger:hover{background:linear-gradient(135deg,#f2aebc,#e77a8b)}
+.abtn-edit{background:linear-gradient(135deg,#bfe0f7,#bfe8d2);color:#2f5d6b}
+.abtn-edit:hover{background:linear-gradient(135deg,#a8d4f0,#a8dcc3)}
+.abtn-close{background:#fff;color:#6d4fa1;border:1px solid #ddc8f2}
+.abtn-close:hover{background:#f6eefb}
+.admin-cat-tag{background:#f6eefb;border:1px solid #ddc8f2;color:#6d4fa1;border-radius:999px}
+.admin-cat-del-btn{color:#d95d72}
+.category-card-box{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 16px rgba(180,140,190,.12)}
+.category-card-header{border-bottom-color:var(--line2)}
+.category-card-title{color:#9c4470}
+.category-card-header:hover .category-card-title{color:var(--pink)}
+.category-card-badge{background:#fdeef5;color:#9c6a86}
+.cat-arrow{color:#e77aa8}
+.word-table th{color:var(--muted);border-bottom-color:var(--line)}
+.word-table td{color:var(--ink);border-bottom-color:#f9ecf3}
+#batch-toolbar{background:rgba(255,255,255,.97);border:2px solid #f0b8d2;border-radius:18px;box-shadow:0 12px 30px rgba(180,140,190,.3)}
+.batch-info{color:var(--ink)} .batch-info span{color:var(--pink)}
+input[type=checkbox].adm-box-cb{accent-color:#e77aa8}
+/* 舊 inline 深色字在淺底上改柔和深梅（不碰有底色的按鈕/組別色） */
+#admin-page [style*="color:#ffffff"]:not([style*="background"]),
+#admin-page [style*="color: #ffffff"]:not([style*="background"]),
+#admin-page [style*="color:#dddddd"],#admin-page [style*="color: #dddddd"],
+#panel [style*="color:#fff"]:not([style*="background"]){color:var(--ink)!important}
+#admin-page [style*="color:#FFD700"],#admin-page [style*="color: #FFD700"],
+#panel [style*="color:#FFD700"],#ov [style*="color:#FFD700"]{color:var(--pink)!important}
+#admin-page [style*="color:#aaa"],#admin-page [style*="color: #aaa"],
+#panel [style*="color:#aaa"],#admin-page [style*="color:#888"]{color:var(--muted)!important}
+#admin-page [style*="background:rgba(255,255,255"],#panel [style*="background:rgba(255,255,255"]{background:rgba(255,255,255,.85)!important;border-color:var(--line)!important}
+
+/* 翻牌專屬：棋盤與卡片（卡背保留較深粉紫，與白卡面明顯區分） */
+#game-app-container{background:linear-gradient(160deg,#fff5f8,#f3efff 55%,#eaf7f0)}
+#cv-wrap{background:radial-gradient(ellipse at 50% 0%,#fdeef5 0%,#f3efff 55%,#eaf7f0 100%)}
+#board-wrap.paused::after{color:var(--pink);text-shadow:0 2px 14px #fff}
+.mc-b{background:linear-gradient(135deg,#c3a6e8,#f2a8c6);border:2px solid #fff;color:rgba(255,255,255,.9);box-shadow:0 8px 18px rgba(180,140,190,.35)}
+.mc-f{background:linear-gradient(160deg,#fff,#fdf3f8);border:2px solid var(--line);box-shadow:0 6px 16px rgba(180,140,190,.16)}
+.mc.word .mc-f{background:linear-gradient(160deg,#fff,#f3efff);border-color:#d9c6f5}
+.mc.done .mc-f{background:#e6f6ee;border-color:#7fc9a3;box-shadow:0 0 16px rgba(127,201,163,.55)}
+.mc.wrong .mc-f{background:#fdeef0;border-color:#f09aab;box-shadow:0 0 16px rgba(240,154,171,.55)}
+.mc-wd{color:var(--ink)} .ftxt{text-shadow:0 2px 8px #fff,0 1px 3px rgba(91,58,90,.35)}
+@media(max-width:760px){#panel{border-top-color:var(--line)}}
+
+/* inline 殘留修正 */
+#hud [style*="color:#fff"]{color:var(--pink)!important}
+#preview-overlay .gbtn[style*="background"]{background:#fff!important;color:#6d4fa1!important;border:1px solid #ddc8f2;box-shadow:0 4px 12px rgba(180,140,190,.18)}
+#ov .gbtn[style*="#FF6B6B"]{background:linear-gradient(135deg,#f09aab,#d95d72)!important;color:#fff!important}
+#ov [style*="color:#888"],#ov [style*="color:#aaa"]{color:var(--muted)!important}
+#panel input[type=checkbox]{accent-color:#e77aa8!important}
+#admin-page [style*="color:#fff"]:not([style*="#4CAF50"]){color:#6d4fa1!important}
+</style>
 </head>
 <body>
 
@@ -578,7 +723,7 @@ let enabledWordIndexes = JSON.parse(localStorage.getItem('sf_enabled_indexes')) 
   el.style.cssText = 'position:fixed;bottom:10px;left:10px;z-index:9999;font-size:11px;font-family:Nunito,sans-serif;font-weight:700;padding:4px 10px;border-radius:20px;transition:all .3s;pointer-events:none;';
   el.textContent = '☁️ 連線中...';
   el.style.background = 'rgba(91,159,255,0.2)';
-  el.style.color = '#5B9FFF';
+  el.style.color = '#3a7bd5';
   el.style.border = '1px solid rgba(91,159,255,0.4)';
   document.body.appendChild(el);
 })();
@@ -588,17 +733,17 @@ function setSyncStatus(status) {
   if (!el) return;
   if (status === 'saving') {
     el.textContent = '☁️ 同步中...';
-    el.style.background = 'rgba(255,215,0,0.15)'; el.style.color = '#FFD700'; el.style.border = '1px solid rgba(255,215,0,0.3)';
+    el.style.background = 'rgba(255,215,0,0.15)'; el.style.color = '#c98a1b'; el.style.border = '1px solid rgba(255,215,0,0.3)';
   } else if (status === 'saved') {
     el.textContent = '✅ 雲端已同步';
-    el.style.background = 'rgba(76,175,80,0.15)'; el.style.color = '#4CAF50'; el.style.border = '1px solid rgba(76,175,80,0.3)';
+    el.style.background = 'rgba(76,175,80,0.15)'; el.style.color = '#2f8f62'; el.style.border = '1px solid rgba(76,175,80,0.3)';
     setTimeout(() => setSyncStatus('idle'), 2500);
   } else if (status === 'error') {
     el.textContent = '⚠️ 雲端同步失敗（已存本地）';
-    el.style.background = 'rgba(255,107,107,0.15)'; el.style.color = '#FF6B6B'; el.style.border = '1px solid rgba(255,107,107,0.3)';
+    el.style.background = 'rgba(255,107,107,0.15)'; el.style.color = '#d95d72'; el.style.border = '1px solid rgba(255,107,107,0.3)';
   } else {
     el.textContent = '☁️ 雲端已連線';
-    el.style.background = 'rgba(76,175,80,0.08)'; el.style.color = '#4CAF50'; el.style.border = '1px solid rgba(76,175,80,0.2)';
+    el.style.background = 'rgba(76,175,80,0.08)'; el.style.color = '#2f8f62'; el.style.border = '1px solid rgba(76,175,80,0.2)';
   }
 }
 
@@ -1403,7 +1548,7 @@ function flipCard(el) {
 
 function award(word, el) {
   const pts = word.points; game.score += pts;
-  floatText(el, '+' + pts, '#fff');
+  floatText(el, '+' + pts, '#c94f7c');
   if (isWeaknessMode) currentSessionMissed.delete(word.word);
   addLog('hit', `「${word.word}」${word.emoji} 手語正確 +${pts}分`);
 }
@@ -1494,7 +1639,7 @@ rebuildCategoryPills();
 updStats();
 
 // ═══ 老師工具（與 teacher.html 共用資料）═══
-const TEAM_COLORS=['#FFD700','#5B9FFF','#4BC97A','#FF6B9D','#B388FF','#FF9F45','#4DD0E1','#F06292'];
+const TEAM_COLORS=['#d9a821','#5B9FFF','#4BC97A','#FF6B9D','#B388FF','#FF9F45','#4DD0E1','#F06292'];
 function teamEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // ══════════════ 👩‍🏫 老師工具：班級／隨機分組／個人成績 ══════════════
 // TEACHER_PURE_START

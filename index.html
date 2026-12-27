@@ -689,12 +689,18 @@ html[data-gamebgdir="auto"] #hud,html[data-gamebgdir="auto"] #cv-wrap,html[data-
 .preview-header p{color:#4b3a75!important;font-weight:700}
 @media(max-width:760px){#ov .sub{font-size:16px!important}#ov p:not(.sub){font-size:13.5px!important}}
 </style>
+<style id="portal-back-20261227">/* ←回總入口（2026-12-27）：左上小膠囊、頁面色系；放在 HUD／棋盤／工具列之外，不遮遊戲與老師工具 */
+.portal-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;box-sizing:border-box;min-height:30px;padding:6px 12px;border:1px solid #c9b8ec;border-radius:999px;background:linear-gradient(135deg,#ece2fa,#e6dbfa);color:#333876;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:13px;font-weight:800;line-height:1.2;letter-spacing:.02em;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px rgba(201,184,236,.35)}
+.portal-back:active{transform:translateY(1px)}
+.portal-topbar{flex:0 0 auto;display:flex;align-items:center;padding:6px 8px 0}
+</style>
 </head>
 <body>
 
 <div id="game-app-container">
   <div id="play-page" class="page active">
     <div id="game-area">
+      <div class="portal-topbar"><a class="portal-back" href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html">←回總入口</a></div>
       <div id="hud">
         <div class="hv"><span class="hl">分數</span><span class="hd" id="sc-el">0</span></div>
         <div class="hv"><span class="hl">剩餘時間</span><span class="hd" style="color:#704dad"><span id="tm-el">60</span>s</span></div>
@@ -812,6 +818,7 @@ html[data-gamebgdir="auto"] #hud,html[data-gamebgdir="auto"] #cv-wrap,html[data-
 
   <div id="admin-page" class="page">
     <div class="admin-header">
+      <a class="portal-back" href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html">←回總入口</a>
       <div class="admin-title">⚙️ 獨立後端詞彙資料庫管理系統</div>
       <div style="font-size:16px; color:#dddddd; font-weight:700;">目前詞彙總數：<span id="total-words-count" style="color:#FFD700; font-size:20px;">0</span></div>
       <button class="abtn abtn-close" onclick="switchPage('play')">❌ 關閉後端並返回遊戲</button>

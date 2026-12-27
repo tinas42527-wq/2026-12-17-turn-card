@@ -662,6 +662,23 @@ html[data-gamebgdir="auto"] #hud,html[data-gamebgdir="auto"] #cv-wrap,html[data-
 .game-bgmenu .mnote{margin:8px 8px 2px;font-size:12px;color:#93a0af;line-height:1.6}
 @media(prefers-reduced-motion:reduce){html[data-gamebgdir="auto"] body::before{animation:none!important}html[data-gamebgdir="auto"] #hud,html[data-gamebgdir="auto"] #cv-wrap,html[data-gamebgdir="auto"] #ov,html[data-gamebgdir="auto"] #preview-overlay,html[data-gamebgdir="auto"] #admin-page,html[data-gamebgdir="auto"] body.settings-open #panel,html[data-gamebgdir="auto"] body.settings-open #panel .settings-head{animation:none!important}}
 </style>
+<style>/* HUD tidy 2026-12-27: stats evenly aligned, 6 text-only capsule buttons one row, no icon clipping */
+#hud{display:flex!important;flex-wrap:wrap!important;align-items:stretch!important;gap:6px 4px!important;padding:7px 8px 8px!important;overflow:visible!important}
+#hud .hv{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:1px!important;text-align:center}
+#hud .hl{font-size:11px!important;line-height:14px!important;font-weight:800!important;color:#5b4a86!important;letter-spacing:.5px!important;white-space:nowrap!important}
+#hud .hd{font-size:18px!important;line-height:22px!important;font-weight:900!important;color:#333876!important;white-space:nowrap!important}
+#hud #combo-el{font-size:13px!important;line-height:18px!important;padding:1px 8px!important;margin-top:1px}
+#hud #lives-el{font-size:14px!important;line-height:22px!important;letter-spacing:2px!important}
+#hud #team-hud:has(#team-hud-name:empty){display:none!important}
+#pause-bar{flex:1 1 100%!important;width:100%!important;order:10!important;margin:1px 0 0!important;display:flex!important;flex-wrap:nowrap!important;gap:5px!important;overflow:visible!important}
+#pause-bar .hbtn{flex:.85 1 0!important;min-width:0!important;height:32px!important;min-height:32px!important;padding:0 2px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:12.5px!important;line-height:1!important;font-weight:800!important;letter-spacing:0!important;white-space:nowrap!important;color:#333876!important;background:linear-gradient(180deg,#ffffff,#f1eafd)!important;border:1px solid #b9a3e3!important;border-radius:999px!important;box-shadow:none!important;text-decoration:none!important}
+#pause-bar .teacher-btn,#pause-bar .teacher-link,#pause-bar .admin-btn{flex:1.3 1 0!important}
+#pause-bar .teacher-btn,#pause-bar .teacher-link{background:linear-gradient(180deg,#ffe9a8,#ffd970)!important;border-color:#d9a92e!important;color:#5c4300!important}
+#pause-bar .game-bgbtn .caret{font-size:8px!important;margin-left:2px!important;opacity:.6}
+@media(max-width:380px){#pause-bar{gap:4px!important}#pause-bar .hbtn{font-size:11.5px!important}#hud .hd{font-size:17px!important}}
+@media(min-width:761px){#hud{flex-wrap:nowrap!important;gap:8px 14px!important;padding:7px 12px!important}#hud .hv{flex:0 1 auto!important;min-width:52px!important}#pause-bar{flex:0 1 auto!important;width:auto!important;order:0!important;margin:0 0 0 auto!important}#pause-bar .hbtn,#pause-bar .teacher-btn,#pause-bar .teacher-link,#pause-bar .admin-btn{flex:0 0 auto!important;height:34px!important;min-height:34px!important;padding:0 13px!important;font-size:13px!important}}
+@media(max-height:520px) and (orientation:landscape){#hud{flex-wrap:nowrap!important;gap:4px 8px!important;padding:4px 8px!important}#hud .hv{flex:0 1 auto!important;min-width:44px!important}#pause-bar{flex:0 1 auto!important;width:auto!important;order:0!important;margin:0 0 0 auto!important;gap:4px!important}#pause-bar .hbtn,#pause-bar .teacher-btn,#pause-bar .teacher-link,#pause-bar .admin-btn{flex:0 0 auto!important;height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:11.5px!important}}
+</style>
 </head>
 <body>
 
@@ -675,10 +692,10 @@ html[data-gamebgdir="auto"] #hud,html[data-gamebgdir="auto"] #cv-wrap,html[data-
         <div class="hv"><span class="hl">卡片</span><span class="hd" style="color:#2b6ea8" id="pairs-el">0/0</span></div>
         <div class="hv"><span class="hl">答對</span><span class="hd" style="color:#1f7a5c" id="moves-el">0</span></div>
         <div id="pause-bar">
-          <button class="hbtn" id="pp-btn" onclick="togglePause()">⏸ 暫停</button>
-          <button class="hbtn" onclick="panelReset()">🔄 重置</button>
-          <a class="hbtn teacher-btn" href="./teacher.html" style="text-decoration:none;display:inline-flex;align-items:center">👩‍🏫 老師工具</a><button class="hbtn" id="panel-toggle" onclick="togglePanel()" aria-expanded="false">⚙️ 設定</button><button class="hbtn admin-btn" onclick="switchPage('admin')">⚙️ 詞彙後台</button>
-        <button class="hbtn game-bgbtn" type="button" aria-label="背景漸層顏色與方向" title="背景顏色／方向" aria-haspopup="menu" aria-expanded="false">🎨背景<span class="caret">▼</span></button>
+          <button class="hbtn" id="pp-btn" onclick="togglePause()">暫停</button>
+          <button class="hbtn" onclick="panelReset()">重置</button>
+          <a class="hbtn teacher-btn" href="./teacher.html" style="text-decoration:none;display:inline-flex;align-items:center">老師工具</a><button class="hbtn" id="panel-toggle" onclick="togglePanel()" aria-expanded="false">設定</button><button class="hbtn admin-btn" onclick="switchPage('admin')">詞彙後台</button>
+        <button class="hbtn game-bgbtn" type="button" aria-label="背景漸層顏色與方向" title="背景顏色／方向" aria-haspopup="menu" aria-expanded="false">背景<span class="caret">▼</span></button>
         </div>
       </div>
       <div id="cv-wrap">
@@ -1722,7 +1739,7 @@ function startGame() {
   game.sid++;
   Object.assign(game, { running:true, over:false, peeking:false, score:0, timeLeft:cfg.timeLimit, moves:0, matched:0, total:picked.length });
   cfg.paused = false; isHitPaused = false;
-  $('pp-btn').textContent = '⏸ 暫停'; $('board-wrap').classList.remove('paused');
+  $('pp-btn').textContent = '暫停'; $('board-wrap').classList.remove('paused');
   $('live-learning-box').style.display = 'none'; $('ov').style.display = 'none';
   const board = $('board'); board.innerHTML = '';
   cards.forEach((c, i) => {
@@ -1824,7 +1841,7 @@ function startWeakness特訓() {
 function togglePause() {
   if (!game.running || isHitPaused || game.peeking) return;
   cfg.paused = !cfg.paused;
-  $('pp-btn').textContent = cfg.paused ? '▶ 繼續' : '⏸ 暫停';
+  $('pp-btn').textContent = cfg.paused ? '繼續' : '暫停';
   $('board-wrap').classList.toggle('paused', cfg.paused);
   addLog('sys', cfg.paused ? '遊戲已暫停' : '遊戲已恢復');
 }
@@ -1837,7 +1854,7 @@ function panelReset() {
   clearInterval(tickInt); game.sid++;
   Object.assign(game, { running:false, over:false, peeking:false, score:0, timeLeft:cfg.timeLimit, moves:0, matched:0, total:0 });
   cfg.paused = false; isHitPaused = false; busy = false; pendingHit = null; opened = [];
-  $('pp-btn').textContent = '⏸ 暫停'; $('board-wrap').classList.remove('paused');
+  $('pp-btn').textContent = '暫停'; $('board-wrap').classList.remove('paused');
   $('board').innerHTML = ''; updHud();
   $('live-learning-box').style.display = 'none'; $('preview-overlay').style.display = 'none';
   const ov = $('ov'); ov.innerHTML = MENU_HTML; ov.style.display = 'flex';

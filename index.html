@@ -694,6 +694,21 @@ html[data-gamebgdir="auto"] #hud,html[data-gamebgdir="auto"] #cv-wrap,html[data-
 .portal-back:active{transform:translateY(1px)}
 .portal-topbar{flex:0 0 auto;display:flex;align-items:center;padding:6px 8px 0}
 </style>
+<style id="btn-height-20261227">
+/* 按鈕同高優化（2026-12-27，第3項）：一般控制桌機34px/14px、手機(<=640)32px/13.5px、<=380 32px/12.5px；膠囊1px邊框置中不貼邊。例外：大開始/作答選項/內容卡/上傳大按鈕保留原高，輸入框手機16px，關閉刪除圖示34/32。僅CSS，不動邏輯/雲端/密碼/QR */
+:root{--bh:34px;--bfs:14px}
+@media(max-width:640px){:root{--bh:32px;--bfs:13.5px}}
+@media(max-width:380px){:root{--bfs:12.5px}}
+.portal-back:not(.hidden),#pause-bar .hbtn:not(.hidden),.tbtn:not(.hidden),.pbtn:not(.hidden),.abtn:not(.hidden),.cat-pill:not(.hidden),.settings-close:not(.hidden){height:var(--bh)!important;min-height:var(--bh)!important;max-height:var(--bh)!important;font-size:var(--bfs)!important;line-height:1.2!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+.portal-back,#pause-bar .hbtn,.tbtn,.cat-pill,.settings-close{border-radius:999px!important;border-width:1px!important;white-space:nowrap}
+#pause-bar .hbtn{padding-left:2px!important;padding-right:2px!important;white-space:nowrap;overflow:hidden}
+.portal-back{padding-left:12px!important;padding-right:12px!important}
+#panel select,#admin-page select,#panel input[type=text],#panel input[type=number],#admin-page input[type=text],#admin-page input[type=number]{height:var(--bh)!important;min-height:var(--bh)!important;max-height:var(--bh)!important;font-size:var(--bfs)!important;line-height:1.2!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
+.admin-cat-del-btn:not(.hidden){width:var(--bh)!important;height:var(--bh)!important;min-width:var(--bh)!important;min-height:var(--bh)!important;max-height:var(--bh)!important;padding:0!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important}
+.cat-pill.on::before{content:'✓ ';font-weight:900}
+@media(max-height:520px) and (orientation:landscape){#pause-bar .hbtn{height:30px!important;min-height:30px!important;max-height:30px!important;font-size:11.5px!important;padding:0 8px!important}}
+@media(max-width:640px){html body input[type=text],html body input[type=number],html body input[type=password],html body input[type=search],html body input:not([type]),html body textarea,#panel input[type=text],#panel input[type=number],#admin-page input[type=text],#admin-page input[type=number],.start-card input[type=text],#crop-modal input[type=text],#toolbar input[type=text]{font-size:16px!important}}
+</style>
 </head>
 <body>
 
